@@ -30,50 +30,41 @@ Getting her into the shower is not the goal. "Not today" can earn full marks.
 | Home | Briefing |
 | --- | --- |
 | ![Home page with a Start practice button and a drawing of Margaret](docs/images/home.png) | ![Briefing with a short care note about Margaret](docs/images/briefing.png) |
-| **Conversation, after a forceful student** | **Trainer screen** |
+| **Conversation** | **Trainer screen** |
 | ![Margaret looks away in a darker room after being ordered to shower](docs/images/conversation.png) | ![A calm blue screen that says it's okay to stop](docs/images/trainer.png) |
-| **Feedback** | |
-| ![Feedback with what went well, one thing to try, and a score for each area](docs/images/feedback.png) | |
+| **Feedback** | **Trust chart** |
+| ![Feedback with what went well, one thing to try, and a score for each area](docs/images/feedback.png) | ![Line chart of Margaret's trust after each thing the student said](docs/images/trust-chart.png) |
 
-All conversations shown are made up.
+In the conversation picture, the student has just been forceful. All conversations shown are made up.
 
 ## How it meets the brief
 
 | Requirement | How it works | Code |
 | --- | --- | --- |
-| Voice in and voice out | Hold a button to talk. Deepgram turns speech into text and Margaret's replies into speech. | [use-voice-session.ts](src/lib/client/use-voice-session.ts), [deepgram.ts](src/lib/voice/deepgram.ts) |
-| Stays in character and remembers | A character sheet and the whole conversation are sent with every turn. | [character.md](.claude/skills/margaret-persona/references/character.md), [session.ts](src/lib/ai/session.ts) |
-| Responds differently to rushed and patient students | The AI names what the student did, such as rushing or offering a choice. Code then moves a trust score from 0 to 100, which changes her replies, face and room. | [trust.ts](src/lib/ai/trust.ts), [margaret.tsx](src/components/margaret.tsx) |
-| Steps out if the student is distressed | Every message is checked. If the student is distressed, Margaret stops and a different voice offers support. A help button does the same at any time. | [distress.ts](src/lib/ai/distress.ts), [trainer.tsx](src/app/practice/trainer.tsx) |
-| Feedback on communication, consent and dignity | Each area gets a score, a tip and a quote. Code checks that the student really said the quote. | [session.ts](src/lib/ai/session.ts), [schemas.ts](src/lib/ai/schemas.ts) |
-| No real student or resident data | Margaret is fictional and there are no accounts. Audio is never stored, and words are saved only if the student agrees. | [privacy.md](docs/privacy.md), [clean.ts](src/lib/data/clean.ts) |
+| Voice in and voice out | Hold a button to talk. Deepgram turns speech into text and Margaret's replies into speech. | [voice session](src/lib/client/use-voice-session.ts), [Deepgram calls](src/lib/voice/deepgram.ts) |
+| Stays in character and remembers | A character sheet and the whole conversation are sent with every turn. | [character sheet](.claude/skills/margaret-persona/references/character.md), [AI prompts](src/lib/ai/session.ts) |
+| Responds differently to rushed and patient students | The AI names what the student did, such as rushing or offering a choice. Code then moves a trust score from 0 to 100, which changes her replies, face and room. | [trust rules](src/lib/ai/trust.ts), [her face](src/components/margaret.tsx) |
+| Steps out if the student is distressed | Every message is checked. If the student is distressed, Margaret stops and a different voice offers support. A help button does the same at any time. | [distress check](src/lib/ai/distress.ts), [trainer screen](src/app/practice/trainer.tsx) |
+| Feedback on communication, consent and dignity | Each area gets a score, a tip and a quote. Code checks that the student really said the quote. | [feedback rules](src/lib/ai/session.ts), [quote check](src/lib/ai/schemas.ts) |
+| No real student or resident data | Margaret is fictional and there are no accounts. Audio is never stored, and words are saved only if the student agrees. | [privacy page](docs/privacy.md), [name removal](src/lib/data/clean.ts) |
 
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 32, "nodeSpacing": 40}}}%%
 flowchart TD
-    A["Student speaks"] --> B["Speech to text<br/>Deepgram Nova-3"]
-    T["Student types"] --> K
-    B --> K{"Clear distress<br/>words?"}
-    K -- "Yes, no AI needed" --> S["Role-play stops<br/>Support in the trainer's voice"]
-    H["Help button"] --> S
-    K -- No --> D["Distress check<br/>Groq gpt-oss-20b"]
-    K -- No --> M["Margaret's reply<br/>Gemini 3.1 Flash-Lite"]
-    D -. "backup" .-> D2["Groq gpt-oss-120b<br/>then keywords only"]
-    M -. "backup" .-> M2["Groq gpt-oss-120b"]
-    D --> G{"Safe to<br/>continue?"}
-    D2 --> G
+    A["<b>Student speaks</b><br/>Deepgram turns speech into text<br/>Backup: type instead"] --> K{"Clear distress<br/>words?"}
+    K -- No --> D["<b>Distress check</b><br/>Groq gpt‑oss‑20b<br/>Backup: gpt‑oss‑120b, then keywords"]
+    K -- No --> M["<b>Margaret's reply</b><br/>Gemini 3.1 Flash‑Lite<br/>Backup: Groq gpt‑oss‑120b"]
+    D --> G{"Is the<br/>student okay?"}
     M --> G
-    M2 --> G
+    K -- Yes --> S["<b>Role‑play stops</b><br/>Support in the trainer's voice"]
     G -- "No, reply thrown away" --> S
-    G -- Yes --> R["Trust score updated<br/>by code"]
-    R --> V["Text to speech<br/>Deepgram Aura-2"]
-    V -. "backup" .-> V2["Browser's own voice"]
-    V --> O["Student hears Margaret"]
-    V2 --> O
+    H["Help button"] --> S
+    G -- Yes --> V["<b>Student hears Margaret</b><br/>Code updates her trust score<br/>Deepgram Aura‑2 speaks her reply<br/>Backup: the browser's voice"]
 ```
 
-The two AI calls run at the same time to save waiting. If speech to text fails, the student can type. More detail: [how it works](docs/how-it-works.md).
+The two AI calls run at the same time to save waiting. More detail: [how it works](docs/how-it-works.md).
 
 ## Key design choices
 
@@ -152,7 +143,9 @@ Then open `http://localhost:3000`. For real AI, the database and deployment, see
 **Test it.** The browser tests need a [one-time set-up](docs/testing.md).
 
 ```bash
-npm run lint && npm run typecheck && npm run build
+npm run lint
+npm run typecheck
+npm run build
 npm test
 npm run eval   # uses real AI and your free limits
 ```
