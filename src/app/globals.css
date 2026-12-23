@@ -181,14 +181,13 @@
 }
 .room-light {
   opacity: var(--light);
+  /* Fades out before the window panes end, so the light never stops at an edge. */
+  mask-image: linear-gradient(#000 25%, transparent 76%);
   transition: opacity 1.5s ease;
 }
 /* Soft shade gives the flat wall some depth, whatever its colour. */
 .room-shade {
-  background:
-    linear-gradient(rgb(23 69 59 / 0.09), rgb(23 69 59 / 0.05)) bottom / 100% 17% no-repeat,
-    linear-gradient(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.45)) 0 83% / 100% 2px no-repeat,
-    radial-gradient(120% 95% at 38% 30%, transparent 45%, rgb(23 69 59 / 0.13));
+  background: radial-gradient(130% 120% at 38% 25%, transparent 30%, rgb(23 69 59 / 0.12));
 }
 .room-curtain {
   width: clamp(12px, 13cqw, 190px);
