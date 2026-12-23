@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { type Rows, type SessionRecord, type SessionStats, sessionStats, toRows, usedMock, whereToSave } from "./record.ts";
+import { mockAi } from "@/lib/server/environment";
 
 /** A slow or paused database gets this long, then we carry on without it. */
 const TIMEOUT_MS = 5_000;
@@ -15,7 +16,7 @@ export const mockSessions = () => (shared.mockSessions ??= new Map());
 
 const hash = (code: string) => createHash("sha256").update(code).digest("hex");
 
-function database() {
+export function database() {
   return createClient(process.env.SUPABASE_URL!.trim(), process.env.SUPABASE_SECRET_KEY!.trim(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -35,7 +36,7 @@ export async function saveSession(record: SessionRecord): Promise<SaveResult> {
     return "saved";
   }
   // Fake sessions must never mix with real numbers.
-  if (process.env.MOCK_AI !== "true" && usedMock(record)) return "not saved";
+  if (!mockAi() && usedMock(record)) return "not saved";
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   try {
     const { error } = await database().rpc("save_session", { p: rows }).abortSignal(signal);

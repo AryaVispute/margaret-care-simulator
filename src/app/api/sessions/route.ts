@@ -1,27 +1,22 @@
 import { deleteRequest, sessionRecord } from "@/lib/data/record";
 import { deleteSession, saveSession } from "@/lib/data/store";
+import { readJson, refuseOtherSites, withinLimit } from "@/lib/server/guard";
 
-const MAX_CHARACTERS = 1_000_000;
-
-async function readJson(request: Request): Promise<unknown> {
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_CHARACTERS) return null;
-  const body = await request.text();
-  if (body.length > MAX_CHARACTERS) return null;
-  try {
-    return JSON.parse(body);
-  } catch {
-    return null;
-  }
-}
+export const maxDuration = 15;
 
 /** Saving is a bonus. If it fails, the page carries on and the student sees nothing. */
 export async function POST(request: Request) {
+  const refused = refuseOtherSites(request);
+  if (refused) return refused;
   const body = sessionRecord.safeParse(await readJson(request));
   if (!body.success) return Response.json({ error: "That session could not be read." }, { status: 400 });
+  if (!(await withinLimit(request, "save"))) return Response.json({ result: "not saved" });
   return Response.json({ result: await saveSession(body.data) });
 }
 
 export async function DELETE(request: Request) {
+  const refused = refuseOtherSites(request);
+  if (refused) return refused;
   const body = deleteRequest.safeParse(await readJson(request));
   if (!body.success) return Response.json({ error: "That request could not be read." }, { status: 400 });
   try {

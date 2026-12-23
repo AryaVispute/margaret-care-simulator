@@ -40,6 +40,16 @@ test("goes straight to the backup when the main model is out of quota", async ()
   assert.deepEqual([main.calls, usage.model], [1, "backup"]);
 });
 
+test("a slow main model hands over at once, and is only asked again if the backup fails", async () => {
+  const slow = () => new DOMException("too slow", "TimeoutError");
+  const main = fake("main", [slow()]);
+  assert.equal((await generate(req, main, fake("backup", ['{"ok":true}']))).usage.model, "backup");
+  assert.equal(main.calls, 1);
+  const again = fake("main", [slow(), '{"ok":true}']);
+  assert.equal((await generate(req, again, fake("backup", [new RateLimitError("busy")]))).usage.model, "main");
+  await assert.rejects(generate(req, fake("main", [slow(), slow()]), fake("backup", [slow()])), AiFailedError);
+});
+
 test("fails clearly when every model fails", async () => {
   await assert.rejects(generate(req, fake("main", ["", ""]), fake("backup", [""])), AiFailedError);
 });

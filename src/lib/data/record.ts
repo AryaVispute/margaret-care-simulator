@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TOKEN_PRICES } from "../../config/prices.ts";
 import { STT_MODEL, VOICE } from "../../config/voice.ts";
+import { mockAi } from "../server/environment.ts";
 import { keywordCheck } from "../ai/distress.ts";
 import { costInDollars } from "../voice/cost.ts";
 import { clean } from "./clean.ts";
@@ -162,6 +163,6 @@ export type SessionStats = z.infer<typeof sessionStats>;
 export function whereToSave(env: Record<string, string | undefined>): "database" | "memory" | "nowhere" {
   const url = env.SUPABASE_URL?.trim();
   const ready = Boolean(url && env.SUPABASE_SECRET_KEY?.trim());
-  if (env.MOCK_AI === "true") return ready && /^http:\/\/127\.0\.0\.1:\d+$/.test(url!) ? "database" : "memory";
+  if (mockAi(env)) return ready && /^http:\/\/127\.0\.0\.1:\d+$/.test(url!) ? "database" : "memory";
   return ready ? "database" : "nowhere";
 }

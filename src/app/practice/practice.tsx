@@ -123,7 +123,15 @@ export function Practice() {
     );
   }
   if (stage === "feedback") {
-    return <Feedback feedback={session.feedback} steps={session.trustSteps} saved={saved} onAgain={again} />;
+    return (
+      <Feedback
+        feedback={session.feedback}
+        simple={session.simpleFeedback}
+        steps={session.trustSteps}
+        saved={saved}
+        onAgain={again}
+      />
+    );
   }
   return (
     <Conversation

@@ -1,17 +1,21 @@
 import { z } from "zod";
+import { MAX_MESSAGE_CHARACTERS, MAX_TURNS } from "../../config/limits.ts";
 import { BEHAVIOURS, HIGH_TRUST, updateTrust } from "./trust.ts";
 
 // ---- What the browser sends ----
 
 const line = z.object({
   speaker: z.enum(["student", "margaret"]),
-  text: z.string().trim().min(1).max(2000),
+  text: z.string().trim().min(1).max(MAX_MESSAGE_CHARACTERS),
 });
 export type Line = z.infer<typeof line>;
 
+/** Room for every turn and reply, and a few extra so the route can explain the limit kindly. */
+const history = z.array(line).max(MAX_TURNS * 2 + 10);
+
 export const chatRequest = z.object({
-  history: z.array(line).max(200),
-  message: z.string().trim().min(1).max(2000),
+  history,
+  message: z.string().trim().min(1).max(MAX_MESSAGE_CHARACTERS),
   trust: z.number().int().min(0).max(100),
   /** Speaking speed, when the student used their voice. */
   wordsPerMinute: z.number().min(0).max(1000).nullish(),
@@ -19,10 +23,7 @@ export const chatRequest = z.object({
 export type ChatRequest = z.infer<typeof chatRequest>;
 
 export const feedbackRequest = z.object({
-  history: z
-    .array(line)
-    .max(200)
-    .refine((h) => h.some((l) => l.speaker === "student"), "No student messages yet"),
+  history: history.refine((h) => h.some((l) => l.speaker === "student"), "No student messages yet"),
 });
 
 // ---- What the AI must return ----

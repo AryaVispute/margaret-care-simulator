@@ -36,7 +36,6 @@ export const STT_MODEL = "nova-3";
 export const MIN_CONFIDENCE = 0.55;
 
 export const MIN_RECORDING_MS = 500;
-export const MAX_RECORDING_MS = 60_000;
 /**
  * Short clips have few pauses, so ordinary speech measured 184 to 218 in the
  * first live test. Only count speech as very fast well above that.

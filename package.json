@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test tests/unit/*.test.ts && .venv/bin/python tests/run.py"
+    "test": "node --test tests/unit/*.test.ts && .venv/bin/python tests/run.py",
+    "eval": "node --no-warnings --conditions=react-server --env-file=.env.local evals/run.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

@@ -1,4 +1,4 @@
-import { MAX_RECORDING_MS } from "@/config/voice";
+import { MAX_RECORDING_MS } from "@/config/limits";
 
 export type MicProblem = "refused" | "missing";
 
@@ -26,7 +26,7 @@ export type Recording = {
 export function record(stream: MediaStream, onLimit: () => void): Recording | null {
   if (!stream.getAudioTracks().some((t) => t.readyState === "live")) return null;
   const mimeType = FORMATS.find((f) => MediaRecorder.isTypeSupported(f));
-  const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  const recorder = new MediaRecorder(stream, { ...(mimeType && { mimeType }), audioBitsPerSecond: 64_000 });
   const chunks: Blob[] = [];
   recorder.ondataavailable = (e) => chunks.push(e.data);
   const started = performance.now();

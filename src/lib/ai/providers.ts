@@ -2,7 +2,7 @@ import "server-only";
 import { type Provider, RateLimitError } from "./generate.ts";
 
 // Good answers take 1 to 2 seconds. Gemini sometimes hangs, so give up early and retry.
-const TIMEOUT_MS = { distress: 4_000, margaret: 4_000, feedback: 10_000 };
+const TIMEOUT_MS = { distress: 4_000, margaret: 4_000, feedback: 8_000 };
 
 async function post(service: string, url: string, headers: HeadersInit, body: object, timeout: number) {
   const res = await fetch(url, {

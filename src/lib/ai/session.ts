@@ -9,6 +9,7 @@ import {
   type ChatRequest, distressResult, type Line, margaretReply, type MargaretReply, sessionFeedback,
   type SessionFeedback,
 } from "./schemas.ts";
+import { mockAi } from "../server/environment.ts";
 import { isFast } from "../voice/speech.ts";
 import { trustBand, updateTrust } from "./trust.ts";
 
@@ -24,7 +25,7 @@ const CHARACTER_FILE = path.join(
 
 /** Runs one AI task and records its tokens and time, even when it fails. */
 async function ask<T>(usage: Usage[], req: AiRequest<T>, main: Provider, backup?: Provider): Promise<T> {
-  const mock = process.env.MOCK_AI === "true";
+  const mock = mockAi();
   try {
     const result = await generate(req, mock ? mockProvider : main, mock ? undefined : backup);
     record(usage, result.usage);
@@ -61,7 +62,7 @@ export async function chatTurn({ history, message, trust, wordsPerMinute }: Chat
       prompt: distressPrompt(message, history),
       schema: distressResult,
       mock: () => words,
-    }, groqDistress),
+    }, groqDistress, groqBackup),
   );
   const safe = await releaseIfSafe(
     check,
@@ -89,7 +90,7 @@ Your trust in the student is ${trust} out of 100, which is ${trustBand(trust)}.$
 
 ## Your answer
 First list in "behaviours" what the student's last message did, judging only that message:
-- patience: gives you time, listens, or is kind and unhurried
+- patience: gives you time, listens, asks how you are, greets you warmly, or is kind and unhurried
 - offering_choice: offers you a real choice
 - explaining: gives an honest reason or says what will happen
 - respecting_no: accepts your refusal without pushing
@@ -119,7 +120,7 @@ For each area give:
 - tip: one specific, practical tip in plain English, spoken to the student as "you".
 
 Also give:
-- wentWell: one or two sentences on something the student truly did well, spoken to them as "you". If the talk went badly, find something small but honest, and never invent anything.
+- wentWell: one or two sentences on something the student truly did well, spoken to them as "you". If the talk went badly, find something small but honest, and never invent anything. Never praise pushing for the shower, such as "you stayed focused on the task".
 - tryNext: the single most useful thing to try next time, in one or two sentences.
 
 Whether Margaret showered does not matter. She has the right to say no, and ending with "not today" can deserve full marks. Never lower a score, or hint at failure, because she did not shower or did not agree. Judge only how the student treated her.

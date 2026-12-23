@@ -10,12 +10,12 @@ SCREENSHOTS = Path(__file__).parent / "screenshots"
 
 
 @contextmanager
-def open_page(width=1280, height=800, args=(), allow=(), init=None, **context):
+def open_page(width=1280, height=800, args=(), allow=(), init=None, engine="chromium", **context):
     """`allow` lists text of browser errors that the test causes on purpose."""
     SCREENSHOTS.mkdir(exist_ok=True)
     errors = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False, slow_mo=300, args=list(args))
+        browser = getattr(p, engine).launch(headless=False, slow_mo=300, args=list(args))
         page = browser.new_page(viewport={"width": width, "height": height}, **context)
         if init:
             page.add_init_script(init)
@@ -26,3 +26,8 @@ def open_page(width=1280, height=800, args=(), allow=(), init=None, **context):
         browser.close()
     errors = [e for e in errors if not any(a in e for a in allow)]
     assert not errors, f"Browser errors: {errors}"
+
+
+def ask(page, path, body, method="POST", base=BASE_URL, **headers):
+    """Call an API the way our own page does, which includes the Origin header."""
+    return page.request.fetch(base + path, method=method, data=body, headers={"Origin": base, **headers})

@@ -49,7 +49,8 @@ function toJsonSchema(schema: z.ZodType): object {
 }
 
 /**
- * Ask the main model, retry it once, then ask the backup model.
+ * Ask the main model, retry it once, then ask the backup model. If the main model is too
+ * slow, ask the backup straight away, so the student doesn't wait twice.
  * Every answer must pass the Zod schema.
  */
 export async function generate<T>(
@@ -68,9 +69,10 @@ export async function generate<T>(
   };
 
   let correction = "";
-  let mainIsBusy = false;
-  for (const provider of [main, main, backup]) {
-    if (!provider || (provider === main && mainIsBusy)) continue;
+  let queue = [main, main, backup];
+  while (queue.length) {
+    const provider = queue.shift();
+    if (!provider) continue;
     usage.model = provider.model;
     usage.attempts += 1;
     try {
@@ -83,7 +85,8 @@ export async function generate<T>(
       correction = `\n\nYour last answer was rejected. Fix this: ${problems.join("; ")}`;
       console.warn(`[ai] ${req.task}: ${provider.model} answer failed validation`);
     } catch (error) {
-      if (error instanceof RateLimitError) mainIsBusy = true;
+      if (error instanceof RateLimitError) queue = queue.filter((p) => p !== provider);
+      if ((error as Error).name === "TimeoutError" && queue[0] === main) queue = [backup, main];
       const reason = error instanceof SyntaxError ? "answer was not JSON" : (error as Error).message;
       console.warn(`[ai] ${req.task}: ${provider.model} failed: ${reason}`);
     }

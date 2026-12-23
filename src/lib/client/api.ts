@@ -1,3 +1,4 @@
+import { CLIENT_TIMEOUT_MS } from "@/config/limits";
 import { keywordCheck, supportMessage } from "@/lib/ai/distress";
 import type { ChatRequest } from "@/lib/ai/schemas";
 import type { ChatResponse } from "@/lib/ai/session";
@@ -22,7 +23,7 @@ export class ApiError extends Error {
 
 /** Throws ApiError with a message for the student, or AbortError if we cancelled it. */
 export async function send(url: string, init: RequestInit, signal?: AbortSignal): Promise<Response> {
-  const timeout = AbortSignal.timeout(25_000);
+  const timeout = AbortSignal.timeout(CLIENT_TIMEOUT_MS);
   let res: Response;
   try {
     res = await fetch(url, { ...init, method: "POST", signal: signal ? AbortSignal.any([signal, timeout]) : timeout });

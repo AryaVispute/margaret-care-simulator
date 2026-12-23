@@ -11,7 +11,7 @@ Voice practice for aged-care students. You talk with Margaret, a fictional 82-ye
 | `/dev/voices` | Test page, not linked: compare voices for Margaret |
 | `/dev/stats` | Test page, not linked: real numbers on length, speed and cost |
 
-The `/dev` pages only work with `npm run dev`. On the real site they return 404.
+The `/dev` pages and `/api/dev` only work with `npm run dev`. On the real site they return 404.
 
 ## Run it
 
@@ -23,14 +23,14 @@ npm run dev
 
 Open http://localhost:3000. With `MOCK_AI=true` no keys are needed. For real replies, add your free keys to `.env.local` and set `MOCK_AI=false`.
 
-http://localhost:3000/api/health shows which keys are set, never their values.
+http://localhost:3000/api/health shows which keys are set, never their values. On the real site it only says "ok".
 
 ## Database (optional)
 
 The app works the same without a database. If Supabase is missing, slow, paused or down, the student sees no error and never waits.
 
 1. Create a free project at https://supabase.com/dashboard.
-2. Open the SQL Editor, paste all of `supabase/migrations/20261223000000_practice_sessions.sql` and run it once.
+2. Open the SQL Editor, run each file in `supabase/migrations` once, in order: `20261223000000_practice_sessions.sql`, then `20261223010000_daily_limits.sql`.
 3. Put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local`, then restart the app.
 
 Mock mode saves in memory only and never touches the real database. Supabase pauses free projects after about a week of low activity, and you can restore them from the dashboard.
@@ -42,7 +42,7 @@ One-time set-up:
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r tests/requirements.txt
-.venv/bin/python -m playwright install chromium
+.venv/bin/python -m playwright install chromium webkit
 ```
 
 Then:
@@ -51,8 +51,10 @@ Then:
 npm run lint
 npm run typecheck
 npm run build
-npm test        # opens visible Chromium windows, always in mock mode
+npm test        # opens visible Chromium and WebKit windows, never uses real keys
 ```
+
+`npm run eval` is separate. It holds 12 scripted conversations with the real AI, using at most 60 calls to each provider, and writes `docs/eval-results.md`. If a free limit stops it, run it again later and it carries on. `npm run eval -- --failed "what was fixed"` reruns only what failed.
 
 ## How a turn works
 
@@ -62,13 +64,41 @@ npm test        # opens visible Chromium windows, always in mock mode
 4. Otherwise Margaret replies, aloud if Deepgram or the browser can speak, and her trust score (0 to 100, starting at 40) goes up or down.
 5. "End session" gives scores, quotes and tips on communication, consent and dignity.
 
-Every AI answer is checked with Zod, retried once, then sent to the backup model. Tokens and response times go to the page and the server log, without any conversation text.
+Every AI answer is checked with Zod, retried once, then sent to the backup model. If Gemini takes longer than 4 seconds, the backup is asked straight away. Tokens and response times go to the page and the server log, without any conversation text.
 
 Margaret's character lives in `.claude/skills/margaret-persona/references/character.md`, and the app sends that file to the AI.
 
 The design rules are in `docs/design.md`. Set `NEXT_PUBLIC_SITE_URL` to the public address when the app goes online, so shared links show the picture.
 
 Voices, limits and accents are in `src/config/voice.ts`. Prices for the cost estimate are in `src/config/prices.ts`.
+
+## Limits and security
+
+All limits are in `src/config/limits.ts`.
+
+| Limit | Each visitor, each day | Whole app, each day |
+| --- | --- | --- |
+| Turns with Margaret | 50 | 90 |
+| AI feedback | 25 | 45 |
+| Voice recordings | 70 | 130 |
+| Lines read aloud by Deepgram | 90 | 200 |
+
+- One session has at most 25 turns, 60 seconds for each recording and 1,500 characters for each message.
+- **The whole app can only handle about 90 turns a day.** Groq's free plan allows 100 distress checks a day, and each turn needs one. That is about 9 sessions of 10 turns.
+- When a limit is reached, the student sees a kind message and can still end the session and get feedback. If the AI can't write it, a simple summary without scores is shown.
+- The keyword distress check and "Pause / I need help" come before every limit and also work offline.
+- Students on the same network, such as a classroom, share one visitor limit.
+- The daily counts are kept in Supabase. Without it, each copy of the server counts for itself, so the limits are looser.
+- The APIs refuse requests from other websites. This stops other sites and casual misuse, but a determined person can fake it. The daily limits are the real protection.
+- Student text is treated as untrusted. Code, not the AI, works out trust and checks quotes, and clear distress words are caught before any AI sees them.
+
+## Put it online
+
+Made for Vercel's free Hobby plan, which is for personal, non-commercial use. Limits checked on 2026-12-23: requests up to 4.5 MB (ours stop at 2 MB) and 300 seconds for each function (ours stop at 30).
+
+1. Import the GitHub repository at https://vercel.com/new.
+2. Add `GEMINI_API_KEY`, `GROQ_API_KEY`, `DEEPGRAM_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` (the public address). Leave out `MOCK_AI`. It is ignored there anyway.
+3. Deploy, then do one short session.
 
 ## Privacy
 
@@ -83,6 +113,7 @@ Keys stay on the server. Don't enter real student or resident details. The app n
 | Usage: service, model, tokens, seconds of audio, characters spoken, time taken, estimated cost | Every session, except distress | To check speed and cost | 30 days |
 | Transcript, quotes, tips and "what went well", all cleaned | Only finished sessions where the student ticked the box | To improve the tool | 30 days |
 | Only that the session ended early, and the date | Distress | To know how often it happens | 30 days |
+| A visitor code made from the IP address, a secret and the date, and how many times each limit was used. The address itself is never stored, and the code is different every day | Every visit that uses AI, voice or saving | To share the free limits fairly | Up to 2 days |
 | A scrambled copy (SHA-256) of the delete code | Every session, except distress | So only that browser tab can delete the data | 30 days |
 
 - **Cleaning is not perfect.** Before saving, names, phone numbers, emails and addresses are replaced with `[removed]`, using patterns and a list of common names. Unusual names in small letters, nicknames, place names in small letters, and details that identify someone without naming them can get through. It also removes some harmless words. This is why saving words is off by default.

@@ -10,7 +10,7 @@ import type { FeedbackResponse } from "@/lib/ai/session";
 import { type Behaviour, OPENING, START_TRUST } from "@/lib/ai/trust";
 import type { Call } from "@/lib/data/record";
 import type { TurnRecord } from "@/lib/voice/cost";
-import { json, send, sendTurn } from "./api";
+import { type ApiError, json, send, sendTurn } from "./api";
 import { type Meter, Player } from "./player";
 import { openMicrophone, record, type Recording } from "./recorder";
 import type { EndedSession } from "./saved-session";
@@ -53,6 +53,7 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>, onEnd?: (
   const [struggling, setStruggling] = useState(false);
   const [support, setSupport] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<SessionFeedback | null>(null);
+  const [simpleFeedback, setSimpleFeedback] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
@@ -69,6 +70,7 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>, onEnd?: (
   const recording = useRef<Recording | null>(null);
   const work = useRef<AbortController | null>(null);
   const ledger = useRef<Ledger>(newLedger());
+  const feedbackFailed = useRef(false);
 
   const hasSpoken = history.some((l) => l.speaker === "student");
   const canTalk = micReady && (phase === "ready" || phase === "speaking");
@@ -356,6 +358,13 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>, onEnd?: (
       close("completed", data.feedback);
     } catch (error) {
       if (signal.aborted) return;
+      // Out of free feedback, or it has failed twice: show a simple summary instead of a dead end.
+      if (feedbackFailed.current || (error as ApiError).problem === "limit") {
+        setSimpleFeedback(true);
+        finish();
+        return;
+      }
+      feedbackFailed.current = true;
       setNotice((error as Error).message);
       setPhase("ready");
     }
@@ -383,6 +392,8 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>, onEnd?: (
     setStruggling(false);
     setSupport(null);
     setFeedback(null);
+    setSimpleFeedback(false);
+    feedbackFailed.current = false;
     setHeard(null);
     setNotice(null);
     setTyping(false);
@@ -423,7 +434,7 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>, onEnd?: (
   }, []);
 
   return {
-    phase, history, trust, noticed, struggling, support, feedback, heard, notice, typing, micReady, draft, accent,
+    phase, history, trust, noticed, struggling, support, feedback, simpleFeedback, heard, notice, typing, micReady, draft, accent,
     turns, trustSteps, hasSpoken, canTalk,
     setDraft, setAccent, openMic, typeInstead, begin, press, release, cancelRecording, sendTyped, endSession, finish,
     restart, stopRolePlay,

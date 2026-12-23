@@ -13,7 +13,7 @@ WAV = Path(__file__).parent / "fixtures" / "student.wav"
 # The app's own recording, encoding and upload code runs unchanged.
 FAKE_MIC = """
 window.micOpened = 0;
-navigator.mediaDevices.getUserMedia = async () => {
+MediaDevices.prototype.getUserMedia = async () => {
   window.micOpened++;
   const context = new AudioContext();
   const bytes = Uint8Array.from(atob("%s"), (c) => c.charCodeAt(0));
@@ -28,7 +28,10 @@ navigator.mediaDevices.getUserMedia = async () => {
 
 
 def phase(page, name, timeout=15000):
-    expect(page.locator("[data-phase]")).to_have_attribute("data-phase", name, timeout=timeout)
+    try:
+        expect(page.locator("[data-phase]")).to_have_attribute("data-phase", name, timeout=timeout)
+    except AssertionError as error:
+        raise AssertionError(f"{error}\nThe page said: {page.get_by_test_id('notice').all_inner_texts()}") from None
 
 
 def start(page, button="Use my microphone"):

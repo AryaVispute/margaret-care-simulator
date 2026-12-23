@@ -133,7 +133,7 @@ export function VoiceSession() {
                         aria-label="What you say to Margaret"
                         placeholder="Say something to Margaret"
                         className="h-11 min-w-0 flex-1 rounded-lg border border-primary/50 px-4 text-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                        maxLength={2000}
+                        maxLength={1500}
                         autoComplete="off"
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}

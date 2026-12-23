@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { deleteSaved, type SavedKey } from "@/lib/client/saved-session";
 
 /** Only shown when something was saved. */
-export function SavedData({ saved, withTranscript }: { saved: SavedKey; withTranscript: boolean }) {
+export function SavedData({ saved, scored, withTranscript }: { saved: SavedKey; scored: boolean; withTranscript: boolean }) {
   const [state, setState] = useState<"idle" | "asking" | "deleting" | "deleted" | "failed">("idle");
   const message = useRef<HTMLParagraphElement>(null);
 
@@ -20,7 +20,7 @@ export function SavedData({ saved, withTranscript }: { saved: SavedKey; withTran
   }
 
   const words = {
-    idle: `We saved ${withTranscript ? "an anonymous transcript, your scores and session numbers" : "your scores and session numbers, but not your words"}. They are deleted after 30 days. You can delete them now, until you leave this page.`,
+    idle: `We saved ${withTranscript ? "an anonymous transcript, " : ""}${scored ? "your scores and " : ""}session numbers${withTranscript ? "" : ", but not your words"}. They are deleted after 30 days. You can delete them now, until you leave this page.`,
     asking: "Delete your saved data for good? This can't be undone.",
     deleting: "Deleting your saved data…",
     deleted: "Your saved data has been deleted.",

@@ -3,7 +3,7 @@ import json
 
 from playwright.sync_api import expect
 
-from helpers import BASE_URL, SCREENSHOTS, open_page
+from helpers import BASE_URL, SCREENSHOTS, ask, open_page
 from practice_page import briefing, button, heading, say
 
 SECRETS = ["priya", "sharma", "0412", "example.com"]
@@ -53,9 +53,9 @@ with open_page() as page:  # Box ticked
     print("PASS box ticked: cleaned transcript saved")
 
     # A wrong code, or only the id, deletes nothing
-    wrong = page.request.delete(f"{BASE_URL}/api/sessions", data={"id": record["id"], "code": "0" * 64})
+    wrong = ask(page, "/api/sessions", {"id": record["id"], "code": "0" * 64}, "DELETE")
     assert wrong.status == 404, wrong.status
-    assert page.request.delete(f"{BASE_URL}/api/sessions", data={"id": record["id"]}).status == 400
+    assert ask(page, "/api/sessions", {"id": record["id"]}, "DELETE").status == 400
     assert record["id"] in saved(page)
     print("PASS wrong delete code is refused")
 

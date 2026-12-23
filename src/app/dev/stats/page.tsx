@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PRICES_CHECKED } from "@/config/prices";
+import { mockAi } from "@/lib/server/environment";
 import { readStats } from "@/lib/data/store";
 
 export const metadata: Metadata = { title: "Stats", robots: { index: false } };
@@ -42,7 +43,7 @@ async function Stats() {
   if (!stats)
     return (
       <p className="mt-4" data-testid="no-stats">
-        {process.env.MOCK_AI === "true"
+        {mockAi()
           ? "Mock mode is on. Mock sessions are not real, so they are not counted."
           : "There is no database to read. Check SUPABASE_URL and SUPABASE_SECRET_KEY, that the SQL has been run, and that the project isn't paused."}
       </p>

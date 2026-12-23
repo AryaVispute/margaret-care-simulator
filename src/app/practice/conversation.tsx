@@ -6,6 +6,7 @@ import VoicePill from "@/components/library/voice-pill";
 import { Margaret, MOOD_WORDS, Room } from "@/components/margaret";
 import { Messages, StrugglingNote } from "@/components/session-parts";
 import { Button } from "@/components/ui/button";
+import { MAX_MESSAGE_CHARACTERS } from "@/config/limits";
 import { moodFor } from "@/lib/ai/trust";
 import type { Phase, TalkControls } from "@/lib/client/use-voice-session";
 import type { Session } from "./practice";
@@ -142,7 +143,7 @@ export function Conversation({ session, talk, onEnd }: Props) {
               aria-label="What you say to Margaret"
               placeholder="Say something to Margaret"
               className="h-12 min-w-0 flex-1 rounded-lg border border-primary/60 bg-background px-4 text-lg outline-none focus-visible:ring-3 focus-visible:ring-ring"
-              maxLength={2000}
+              maxLength={MAX_MESSAGE_CHARACTERS}
               autoComplete="off"
               value={draft}
               onChange={(e) => session.setDraft(e.target.value)}

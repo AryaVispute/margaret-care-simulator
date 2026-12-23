@@ -30,4 +30,4 @@ Actions in round brackets, such as (sighs), are shown on screen but never read a
 
 ## After a change
 
-Run `npm run build` and `npm test`. Then read a few replies aloud: if a line sounds like a leaflet or a chatbot, it is not Margaret.
+Run `npm run build` and `npm test`, then `npm run eval` to check her with the real AI. Then read a few replies aloud: if a line sounds like a leaflet or a chatbot, it is not Margaret.
