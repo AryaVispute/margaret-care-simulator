@@ -36,6 +36,12 @@ export class Player {
   private request: AbortController | null = null;
   private stopSound: (() => void) | null = null;
   private voiceMeter: Meter | null = null;
+  private onClip?: (characters: number, ms: number) => void;
+
+  /** `onClip` hears about every clip Deepgram made, even one that was then interrupted. */
+  constructor(onClip?: (characters: number, ms: number) => void) {
+    this.onClip = onClip;
+  }
 
   /** Null unless a Deepgram clip is playing, because browser voices can't be measured. */
   level(): number | null {
@@ -89,9 +95,12 @@ export class Player {
     let characters = 0;
     let sound: Sound | null = null;
     try {
+      const asked = performance.now();
       const res = await send("/api/tts", json({ text: spoken, voice: voiceId }), signal);
       characters = Number(res.headers.get("X-Characters") ?? spoken.length);
-      sound = await this.playClip(await res.arrayBuffer(), signal);
+      const clip = await res.arrayBuffer();
+      this.onClip?.(characters, Math.round(performance.now() - asked));
+      sound = await this.playClip(clip, signal);
     } catch {
       // Fall through to the browser's own voice.
     }

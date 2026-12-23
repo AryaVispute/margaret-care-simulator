@@ -7,7 +7,14 @@ import { Button } from "@/components/ui/button";
 import { ACCENTS } from "@/config/voice";
 import type { Session } from "./practice";
 
-export function Briefing({ session, onReady }: { session: Session; onReady: () => void }) {
+type Props = {
+  session: Session;
+  keepTranscript: boolean;
+  onKeepTranscript: (keep: boolean) => void;
+  onReady: () => void;
+};
+
+export function Briefing({ session, keepTranscript, onKeepTranscript, onReady }: Props) {
   const [step, setStep] = useState(1);
   const canStart = session.micReady || session.typing;
 
@@ -32,7 +39,10 @@ export function Briefing({ session, onReady }: { session: Session; onReady: () =
         >
           <Step title="Care note"><CareNote /></Step>
           <Step title="Your goal"><Goal /></Step>
-          <Step title="Sound check"><SoundCheck session={session} /></Step>
+          <Step title="Sound check">
+            <SoundCheck session={session} />
+            <SaveChoice checked={keepTranscript} onChange={onKeepTranscript} />
+          </Step>
         </Stepper>
       </div>
     </main>
@@ -86,7 +96,7 @@ function SoundCheck({ session }: { session: Session }) {
   return (
     <>
       <h2 className="text-3xl font-bold text-primary">Check your sound</h2>
-      <p className="mt-3 text-lg leading-relaxed">Your voice is turned into text. It is never saved.</p>
+      <p className="mt-3 text-lg leading-relaxed">Your voice is turned into text. The recording is never saved.</p>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {micReady ? (
@@ -128,6 +138,27 @@ function SoundCheck({ session }: { session: Session }) {
         </p>
       )}
     </>
+  );
+}
+
+function SaveChoice({ checked, onChange }: { checked: boolean; onChange: (keep: boolean) => void }) {
+  return (
+    <div className="mt-7 border-t border-border pt-5">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-lg leading-snug">
+        <input
+          type="checkbox"
+          aria-describedby="save-note"
+          className="mt-0.5 size-6 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        Save an anonymous transcript to help improve this tool
+      </label>
+      <p id="save-note" className="mt-2 pl-9 leading-relaxed text-muted-foreground">
+        This is optional. We remove names and contact details first, but that isn&apos;t perfect. Without it, we save
+        only scores and session numbers, such as length. Everything is deleted after 30 days.
+      </p>
+    </div>
   );
 }
 

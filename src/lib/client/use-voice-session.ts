@@ -4,13 +4,16 @@ import { type FormEvent, type RefObject, useEffect, useEffectEvent, useRef, useS
 import type { SttResponse } from "@/app/api/stt/route";
 import { MIN_RECORDING_MS } from "@/config/voice";
 import { supportMessage } from "@/lib/ai/distress";
+import type { Usage } from "@/lib/ai/generate";
 import type { Line, SessionFeedback } from "@/lib/ai/schemas";
 import type { FeedbackResponse } from "@/lib/ai/session";
 import { type Behaviour, OPENING, START_TRUST } from "@/lib/ai/trust";
+import type { Call } from "@/lib/data/record";
 import type { TurnRecord } from "@/lib/voice/cost";
 import { json, send, sendTurn } from "./api";
 import { type Meter, Player } from "./player";
 import { openMicrophone, record, type Recording } from "./recorder";
+import type { EndedSession } from "./saved-session";
 
 export type Phase = "start" | "ready" | "listening" | "thinking" | "speaking" | "stopped";
 
@@ -28,8 +31,21 @@ export type TrustStep = { text: string; before: number; after: number };
 /** Lets a talk button show that Space is being held. */
 export type TalkControls = { begin: () => void; end: () => void };
 
-/** The whole voice session. Used by /practice and by the /dev/voice test page. */
-export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
+/** What this session has used so far. Holds no words and no audio. */
+type Ledger = { startedAt: number | null; ended: boolean; calls: Call[]; voiceTurns: number; textTurns: number };
+const newLedger = (): Ledger => ({ startedAt: null, ended: false, calls: [], voiceTurns: 0, textTurns: 0 });
+
+const STEPS: Record<string, "distress_check" | "margaret_reply" | "feedback"> = {
+  distress: "distress_check", margaret: "margaret_reply", feedback: "feedback",
+};
+const aiCall = ({ task, model, inputTokens, outputTokens, ms }: Usage): Call =>
+  ({ step: STEPS[task], model, inputTokens, outputTokens, ms });
+
+/**
+ * The whole voice session. Used by /practice and by the /dev/voice test page.
+ * `onEnd` is told once about each session that ends, however it ends.
+ */
+export function useVoiceSession(talk?: RefObject<TalkControls | null>, onEnd?: (session: EndedSession) => void) {
   const [phase, setPhase] = useState<Phase>("start");
   const [history, setHistory] = useState<Line[]>([OPENING]);
   const [trust, setTrust] = useState(START_TRUST);
@@ -52,12 +68,37 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
   const micMeter = useRef<Meter | null>(null);
   const recording = useRef<Recording | null>(null);
   const work = useRef<AbortController | null>(null);
+  const ledger = useRef<Ledger>(newLedger());
 
   const hasSpoken = history.some((l) => l.speaker === "student");
   const canTalk = micReady && (phase === "ready" || phase === "speaking");
 
   function speaker() {
-    return (player.current ??= new Player());
+    return (player.current ??= new Player((characters, ms) => {
+      ledger.current.calls.push({ step: "text_to_speech", characters, ms });
+    }));
+  }
+
+  function close(ended: EndedSession["ended"], result: SessionFeedback | null = null, used = ledger.current) {
+    if (used.startedAt === null || used.ended) return;
+    used.ended = true;
+    let step = -1; // Margaret speaks first, before anything has changed her trust.
+    const lines = history.map((l) => {
+      if (l.speaker === "student") step++;
+      const { before, after } = trustSteps[step] ?? { before: START_TRUST, after: START_TRUST };
+      return { ...l, before: l.speaker === "student" ? before : after, after };
+    });
+    const { voiceTurns, textTurns } = used;
+    onEnd?.({
+      ended,
+      seconds: (performance.now() - used.startedAt) / 1000,
+      turns: trustSteps.length,
+      input: voiceTurns && textTurns ? "mixed" : voiceTurns ? "voice" : textTurns ? "text" : null,
+      trust,
+      calls: [...used.calls],
+      lines,
+      feedback: result,
+    });
   }
 
   /** Stops every sound, recording and request. */
@@ -78,6 +119,15 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
   // Leaving the page ends the session. Next.js may keep the page for later, so it also starts afresh.
   const leave = useEffectEvent(() => restart());
   useEffect(() => () => leave(), []);
+
+  const closing = useEffectEvent((e: PageTransitionEvent) => {
+    if (!e.persisted) close("stopped");
+  });
+  useEffect(() => {
+    const listener = (e: PageTransitionEvent) => closing(e);
+    window.addEventListener("pagehide", listener);
+    return () => window.removeEventListener("pagehide", listener);
+  }, []);
 
   /**
    * Asks for the microphone once. The same stream is used for the whole session.
@@ -116,6 +166,7 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
   /** Margaret says hello. */
   async function begin() {
     speaker().unlock();
+    ledger.current.startedAt = performance.now();
     await sayAsMargaret(OPENING.text);
   }
 
@@ -138,7 +189,13 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
     setFeedback(null);
     setSupport(message);
     setPhase("stopped");
-    void speaker().play(message, "trainer");
+    return speaker().play(message, "trainer");
+  }
+
+  /** Needs no AI. The session is closed once the trainer's voice has loaded, so its cost is counted. */
+  function askForHelp() {
+    const used = ledger.current;
+    void stopRolePlay(supportMessage(true)).then(() => close("stopped", null, used));
   }
 
   function press() {
@@ -182,6 +239,8 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
         signal,
       );
       const result: SttResponse = await res.json();
+      const heardIn = Math.round(performance.now() - released);
+      ledger.current.calls.push({ step: "speech_to_text", audioSeconds: result.audioSeconds, ms: heardIn });
       if (!result.clear) {
         setNotice(
           result.text
@@ -219,6 +278,7 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
     try {
       const data = await sendTurn({ history, message, trust, wordsPerMinute: voice.wordsPerMinute }, signal);
       if (signal.aborted) return;
+      ledger.current.calls.push(...data.usage.map(aiCall));
       const time = (task: string) => data.usage.find((u) => u.task === task)?.ms ?? 0;
       const said: Line = { speaker: "student", text: message };
       const turn: TurnRecord = {
@@ -232,9 +292,12 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
       if (data.type === "support") {
         setHistory([...history, said]);
         setTurns((t) => [...t, { ...turn, ms: { ...turn.ms, total: performance.now() - started } }]);
-        stopRolePlay(data.message);
+        close("distress");
+        void stopRolePlay(data.message);
         return;
       }
+      if (voice.audioSeconds) ledger.current.voiceTurns++;
+      else ledger.current.textTurns++;
       setHeard(null);
       setHistory([...history, said, { speaker: "margaret", text: data.reply }]);
       setTrustSteps((t) => [...t, { text: message, before: trust, after: data.trust }]);
@@ -289,6 +352,8 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
       setStruggling(false);
       setFeedback(data.feedback);
       setPhase("stopped");
+      ledger.current.calls.push(...data.usage.map(aiCall));
+      close("completed", data.feedback);
     } catch (error) {
       if (signal.aborted) return;
       setNotice((error as Error).message);
@@ -303,9 +368,12 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
     setHeard(null);
     setNotice(null);
     setPhase("stopped");
+    close("completed");
   }
 
   function restart() {
+    close("stopped"); // Does nothing if it has already ended.
+    ledger.current = newLedger();
     silence();
     closeMic();
     setPhase("start");
@@ -359,7 +427,7 @@ export function useVoiceSession(talk?: RefObject<TalkControls | null>) {
     turns, trustSteps, hasSpoken, canTalk,
     setDraft, setAccent, openMic, typeInstead, begin, press, release, cancelRecording, sendTyped, endSession, finish,
     restart, stopRolePlay,
-    askForHelp: () => stopRolePlay(supportMessage(true)),
+    askForHelp,
     playChime: () => speaker().chime(),
     /** How loud the student is, 0 to 1. */
     micLevel: () => micMeter.current?.() ?? 0,

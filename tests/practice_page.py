@@ -17,7 +17,7 @@ def heading(page, text):
     expect(page.get_by_role("heading", level=1)).to_have_text(text, timeout=15000)
 
 
-def briefing(page, mic=True, look=None):
+def briefing(page, mic=True, look=None, tick=False):
     """From the home page to Margaret. `look` is called on each screen along the way."""
     look = look or (lambda name: None)
     page.goto(BASE_URL)
@@ -38,6 +38,10 @@ def briefing(page, mic=True, look=None):
         expect(page.get_by_text("I can hear you.")).to_be_visible()
     else:
         button(page, "Type instead").click()
+    box = page.get_by_label("Save an anonymous transcript to help improve this tool")
+    expect(box).not_to_be_checked()
+    if tick:
+        box.check()
     page.wait_for_timeout(500)
     look("briefing-3-sound")
     button(page, "Meet Margaret").click()

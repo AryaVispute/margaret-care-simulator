@@ -2,7 +2,9 @@ import { cn } from "cn";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { SessionFeedback } from "@/lib/ai/schemas";
+import type { SavedKey } from "@/lib/client/saved-session";
 import type { TrustStep } from "@/lib/client/use-voice-session";
+import { SavedData } from "./saved-data";
 import { TrustChart } from "./trust-chart";
 
 const AREAS = [
@@ -11,9 +13,16 @@ const AREAS = [
   ["dignity", "Dignity"],
 ] as const;
 
-type Props = { feedback: SessionFeedback | null; steps: TrustStep[]; onAgain: () => void };
+type Props = {
+  feedback: SessionFeedback | null;
+  steps: TrustStep[];
+  /** Null until something has been saved. */
+  saved: (SavedKey & { withTranscript: boolean }) | null;
+  onAgain: () => void;
+};
 
-export function Feedback({ feedback, steps, onAgain }: Props) {
+export function Feedback({ feedback, steps, saved, onAgain }: Props) {
+  const savedData = saved && <SavedData key={saved.id} saved={saved} withTranscript={saved.withTranscript} />;
   if (!feedback) {
     return (
       <main className="flex flex-1 flex-col items-start justify-center gap-6 px-6 py-16 sm:mx-auto sm:max-w-2xl">
@@ -24,6 +33,7 @@ export function Feedback({ feedback, steps, onAgain }: Props) {
           That was a very short talk, so a score wouldn&apos;t be fair. Try saying a few things to Margaret next time.
         </p>
         <Actions onAgain={onAgain} />
+        {savedData}
       </main>
     );
   }
@@ -74,6 +84,7 @@ export function Feedback({ feedback, steps, onAgain }: Props) {
       {steps.length > 0 && <div className="mt-14"><TrustChart steps={steps} /></div>}
 
       <div className="mt-12"><Actions onAgain={onAgain} print /></div>
+      {savedData && <div className="mt-12">{savedData}</div>}
     </main>
   );
 }

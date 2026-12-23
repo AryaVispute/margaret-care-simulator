@@ -1,4 +1,6 @@
 """Every screen at one width. Run by test_screens_*.py, side by side."""
+from playwright.sync_api import expect
+
 from helpers import open_page
 from practice_page import briefing, button, check_screen, heading, mood, say
 from voice_page import FAKE_MIC, phase
@@ -31,6 +33,7 @@ def check_all(width, height):
         button(page, "Close transcript").click()
         button(page, "End session").click()
         heading(page, "Your feedback")
+        expect(page.get_by_test_id("saved-data")).to_be_visible()
         look("feedback")
         button(page, "Practise again").click()
         heading(page, "Before you start")
@@ -41,6 +44,7 @@ def check_all(width, height):
         look("talk-6-text-only")
         button(page, "End session").click()
         heading(page, "There isn't enough to score")
+        expect(page.get_by_test_id("saved-data")).to_be_visible()
         look("feedback-short")
         button(page, "Practise again").click()
         button(page, "Next").click()
