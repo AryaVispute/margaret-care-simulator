@@ -14,6 +14,20 @@ export type Playback = {
 /** A sound that has started. Wrapped in an object so `await` doesn't wait for the end. */
 type Sound = { ended: Promise<void> };
 
+/** Returns how loud a sound is right now, from 0 to 1. */
+export type Meter = () => number;
+
+function meter(node: AudioNode): Meter {
+  const analyser = new AnalyserNode(node.context, { fftSize: 1024 });
+  const samples = new Float32Array(analyser.fftSize);
+  node.connect(analyser);
+  return () => {
+    analyser.getFloatTimeDomainData(samples);
+    const loudness = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
+    return Math.min(1, loudness * 5); // Everyday speech sits around 0.05 to 0.15.
+  };
+}
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Plays one voice at a time: Deepgram first, then the browser's voice, then text only. */
@@ -21,6 +35,35 @@ export class Player {
   private context: AudioContext | null = null;
   private request: AbortController | null = null;
   private stopSound: (() => void) | null = null;
+  private voiceMeter: Meter | null = null;
+
+  /** Null unless a Deepgram clip is playing, because browser voices can't be measured. */
+  level(): number | null {
+    return this.voiceMeter?.() ?? null;
+  }
+
+  /** Listens to a stream that is already open. It never opens the microphone. */
+  meter(stream: MediaStream): Meter {
+    this.unlock();
+    return meter(new MediaStreamAudioSourceNode(this.context!, { mediaStream: stream }));
+  }
+
+  /** Two soft notes, to check that the student can hear sound. */
+  chime() {
+    this.unlock();
+    const context = this.context!;
+    [523, 659].forEach((frequency, i) => {
+      const at = context.currentTime + i * 0.35;
+      const note = new OscillatorNode(context, { frequency });
+      const volume = new GainNode(context, { gain: 0 });
+      volume.gain.setValueAtTime(0, at);
+      volume.gain.linearRampToValueAtTime(0.2, at + 0.04);
+      volume.gain.exponentialRampToValueAtTime(0.001, at + 0.8);
+      note.connect(volume).connect(context.destination);
+      note.start(at);
+      note.stop(at + 0.8);
+    });
+  }
 
   /** Phones only allow sound that starts from a tap, so call this on each press. */
   unlock() {
@@ -33,6 +76,7 @@ export class Player {
     this.request = null;
     this.stopSound?.();
     this.stopSound = null;
+    this.voiceMeter = null;
   }
 
   /** Resolves when sound starts. Resolves to null if it was stopped before that. */
@@ -67,8 +111,12 @@ export class Player {
     if (signal.aborted || context.state !== "running") return null;
     const source = new AudioBufferSourceNode(context, { buffer });
     source.connect(context.destination);
+    const loudness = (this.voiceMeter = meter(source));
     const ended = new Promise<void>((resolve) => {
-      source.onended = () => resolve();
+      source.onended = () => {
+        if (this.voiceMeter === loudness) this.voiceMeter = null;
+        resolve();
+      };
     });
     this.stopSound = () => source.stop();
     source.start();

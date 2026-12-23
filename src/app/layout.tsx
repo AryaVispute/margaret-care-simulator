@@ -9,10 +9,16 @@ const atkinson = Atkinson_Hyperlegible_Next({
   adjustFontFallback: false, // Next has no fallback sizes for this font
 });
 
+const description =
+  "Practise a real conversation with Margaret, a fictional 82-year-old who doesn't want a shower. For aged-care students.";
+
 export const metadata: Metadata = {
-  title: "Margaret Care Simulator",
-  description:
-    "Voice practice for aged-care students: talk with Margaret, a fictional 82-year-old who doesn't want to shower.",
+  // Share images need a full address, so set NEXT_PUBLIC_SITE_URL when the app goes online.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: { default: "Margaret Care Simulator", template: "%s | Margaret Care Simulator" },
+  description,
+  openGraph: { title: "Margaret Care Simulator", description, type: "website", locale: "en_AU" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

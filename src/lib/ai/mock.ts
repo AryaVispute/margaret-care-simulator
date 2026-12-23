@@ -54,6 +54,12 @@ export function mockFeedback(history: Line[]): SessionFeedback {
   );
   const score = harsh ? 2 : 4;
   return {
+    wentWell: harsh
+      ? "You came to Margaret's room and spoke to her directly."
+      : "You gave Margaret time and let her decide for herself.",
+    tryNext: harsh
+      ? "Start by asking how she is, then offer one small choice and wait."
+      : "Ask her what would make washing feel more comfortable.",
     communication: { score, quote: pick(0), tip: "Pause after each question so Margaret has time to answer." },
     consent: { score, quote: pick(1), tip: "Ask first, and treat her no as a real answer." },
     dignity: { score, quote: pick(2), tip: "Mention privacy early, such as keeping her covered with a towel." },

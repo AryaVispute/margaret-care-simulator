@@ -1,4 +1,4 @@
-"""Start the built app in mock mode and run every tests/test_*.py at once.
+"""Start the built app in mock mode and run every tests/test_*.py, several at a time.
 
 Run `npm run build` first, then `npm test`. Real keys are never used: the
 values below take priority over .env.local.
@@ -9,10 +9,12 @@ import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TIME_LIMIT = 75  # seconds for all browser tests, which run side by side
+TIME_LIMIT = 75  # seconds for each test file
+WINDOWS = 8  # test files running at once. More than this slows the computer down.
 PORT = "3100"
 URL = f"http://localhost:{PORT}"
 ENV = {
@@ -37,12 +39,13 @@ def wait_until_ready(server):
     sys.exit("The app did not respond within 30 seconds.")
 
 
-def passed(name, proc, deadline):
+def passed(file):
+    proc = subprocess.Popen([sys.executable, str(file)], cwd=ROOT, env=ENV, start_new_session=True)
     try:
-        return proc.wait(timeout=max(0, deadline - time.monotonic())) == 0
+        return proc.wait(timeout=TIME_LIMIT) == 0
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGTERM)  # also closes its browser
-        print(f"{name} took longer than {TIME_LIMIT} seconds, so it was stopped.")
+        print(f"{file.name} took longer than {TIME_LIMIT} seconds, so it was stopped.")
         return False
 
 
@@ -53,12 +56,11 @@ def main():
     )
     try:
         wait_until_ready(server)
-        tests = [
-            (f.name, subprocess.Popen([sys.executable, str(f)], cwd=ROOT, env=ENV, start_new_session=True))
-            for f in sorted((ROOT / "tests").glob("test_*.py"))
-        ]
-        deadline = time.monotonic() + TIME_LIMIT
-        failed = [name for name, proc in tests if not passed(name, proc, deadline)]
+        # The longest tests go first, so nothing long is left until the end.
+        tests = sorted((ROOT / "tests").glob("test_*.py"), key=lambda f: ("screens" not in f.name, f.name))
+        with ThreadPoolExecutor(WINDOWS) as pool:
+            results = list(pool.map(passed, tests))
+        failed = [f.name for f, ok in zip(tests, results) if not ok]
     finally:
         if server.poll() is None:
             os.killpg(server.pid, signal.SIGTERM)

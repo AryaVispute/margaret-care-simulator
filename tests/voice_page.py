@@ -12,7 +12,9 @@ WAV = Path(__file__).parent / "fixtures" / "student.wav"
 # access. So the page gets a real audio stream that plays the sample WAV on a loop.
 # The app's own recording, encoding and upload code runs unchanged.
 FAKE_MIC = """
+window.micOpened = 0;
 navigator.mediaDevices.getUserMedia = async () => {
+  window.micOpened++;
   const context = new AudioContext();
   const bytes = Uint8Array.from(atob("%s"), (c) => c.charCodeAt(0));
   const buffer = await context.decodeAudioData(bytes.buffer);

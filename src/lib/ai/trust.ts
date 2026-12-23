@@ -1,4 +1,5 @@
 export const START_TRUST = 40;
+export const OPENING = { speaker: "margaret" as const, text: "Oh, hello. I don't think I know you, do I?" };
 /** Margaret only accepts a small step, such as a face wash, from here up. */
 export const HIGH_TRUST = 70;
 const LOW_TRUST = 35;
@@ -33,4 +34,13 @@ export function updateTrust(trust: number, behaviours: Behaviour[], fastSpeech =
 export function trustBand(trust: number): "low" | "middle" | "high" {
   if (trust < LOW_TRUST) return "low";
   return trust < HIGH_TRUST ? "middle" : "high";
+}
+
+export type Mood = "upset" | "unsure" | "calm" | "warm";
+
+/** How Margaret looks to the student, who never sees the number. */
+export function moodFor(trust: number): Mood {
+  if (trust < LOW_TRUST) return "upset";
+  if (trust < 55) return "unsure";
+  return trust < HIGH_TRUST ? "calm" : "warm";
 }

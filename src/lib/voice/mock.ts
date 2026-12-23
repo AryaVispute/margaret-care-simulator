@@ -6,7 +6,7 @@ export function mockTranscript(): Transcript {
   return { text, confidence: 0.99, seconds: 4.4, words };
 }
 
-/** A soft hum, about as long as the line would take to say. */
+/** A hum that swells like syllables, about as long as the line would take to say. */
 export function mockSpeech(text: string): ArrayBuffer {
   const rate = 8000;
   const samples = Math.round(rate * Math.max(1, text.length * 0.06));
@@ -17,6 +17,10 @@ export function mockSpeech(text: string): ArrayBuffer {
   view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
   view.setUint16(32, 2, true); view.setUint16(34, 16, true);
   ascii(36, "data"); view.setUint32(40, samples * 2, true);
-  for (let i = 0; i < samples; i++) view.setInt16(44 + i * 2, 900 * Math.sin((i / rate) * 2 * Math.PI * 220), true);
+  for (let i = 0; i < samples; i++) {
+    const t = i / rate;
+    const syllable = Math.sin(Math.PI * 3 * t) ** 2;
+    view.setInt16(44 + i * 2, 6000 * syllable * Math.sin(2 * Math.PI * 220 * t), true);
+  }
   return view.buffer as ArrayBuffer;
 }

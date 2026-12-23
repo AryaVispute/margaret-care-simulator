@@ -2,13 +2,13 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
-  FeedbackCard, Messages, OPENING, StrugglingNote, SupportCard, TrustMeter,
+  FeedbackCard, Messages, StrugglingNote, SupportCard, TrustMeter,
 } from "@/components/session-parts";
 import { Button } from "@/components/ui/button";
 import type { Usage } from "@/lib/ai/generate";
 import type { Line, SessionFeedback } from "@/lib/ai/schemas";
 import type { FeedbackResponse } from "@/lib/ai/session";
-import { type Behaviour, START_TRUST } from "@/lib/ai/trust";
+import { type Behaviour, OPENING, START_TRUST } from "@/lib/ai/trust";
 import { json, send as post, sendTurn } from "@/lib/client/api";
 
 export function Chat() {

@@ -105,7 +105,7 @@ test("feedback quotes must be the student's real words", () => {
   ];
   const valid = (quote: string) => {
     const area = { score: 4, quote, tip: "Pause." };
-    return sessionFeedback(history).safeParse({ communication: area, consent: area, dignity: area }).success;
+    return sessionFeedback(history).safeParse({ wentWell: "You waited.", tryNext: "Ask.", communication: area, consent: area, dignity: area }).success;
   };
   assert.equal(valid("it's up to you"), true);
   assert.equal(valid("No thank you."), false);

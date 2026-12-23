@@ -5,6 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-shawl-deep: var(--shawl-deep);
+  --color-support-pale: var(--support-pale);
+  --color-leaf: var(--leaf);
   --color-towel: var(--towel);
   --color-support: var(--support);
   --color-support-foreground: var(--support-foreground);
@@ -86,6 +89,9 @@
   --tile: #a9d0c0;
   --grout: #c6e1d6;
   --support: #2b3a67;
+  --support-pale: #e9edf3;
+  --shawl-deep: #a8505f;
+  --leaf: #1f8364;
   --support-foreground: #ffffff;
   --towel: #f3bfc6;
   --towel-shade: #dd9aa5;
@@ -144,4 +150,54 @@
     linear-gradient(var(--grout) 3px, transparent 3px),
     linear-gradient(90deg, var(--grout) 3px, transparent 3px);
   background-size: 64px 64px;
+}
+
+/* Margaret's room. The wall and the window light follow her mood: see docs/design.md. */
+.room {
+  --wall: #d3dfd6;
+  --light: 0.4;
+  background-color: var(--wall);
+  transition: background-color 1.5s ease;
+}
+.room[data-mood="upset"] {
+  --wall: #cdd6d8;
+  --light: 0.1;
+}
+.room[data-mood="calm"] {
+  --wall: #d9e6d3;
+  --light: 0.7;
+}
+.room[data-mood="warm"] {
+  --wall: #ece8c6;
+  --light: 1;
+}
+.room-light {
+  opacity: var(--light);
+  transition: opacity 1.5s ease;
+}
+/* The portrait brings its own backdrop and frame. Margaret has a room instead. */
+.margaret-face [data-pa] > g > rect {
+  display: none;
+}
+/* When she is upset she really does look away, down and to the side. */
+.room[data-mood="upset"] .margaret-face [data-pa] [data-part="gaze"] {
+  animation: none;
+  transform: translate(-2.3px, 0.9px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .room-light {
+    transition: none;
+  }
+}
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
 }

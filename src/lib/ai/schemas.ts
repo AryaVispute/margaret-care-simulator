@@ -87,6 +87,12 @@ export function sessionFeedback(history: Line[]) {
       .describe("Copied word for word from one student message"),
     tip: z.string().trim().min(1).max(300).describe("One short, practical tip"),
   });
-  return z.object({ communication: area, consent: area, dignity: area });
+  return z.object({
+    wentWell: z.string().trim().min(1).max(400).describe("One or two sentences on something the student truly did well"),
+    communication: area,
+    consent: area,
+    dignity: area,
+    tryNext: z.string().trim().min(1).max(400).describe("The one most useful thing to try next time"),
+  });
 }
 export type SessionFeedback = z.infer<ReturnType<typeof sessionFeedback>>;

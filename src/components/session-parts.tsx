@@ -14,8 +14,6 @@ const NOTICED: Record<Behaviour, string> = {
 const MOOD = { low: "Upset", middle: "Wary", high: "Warming to you" };
 const AREAS = { communication: "Communication", consent: "Consent", dignity: "Dignity" } as const;
 
-export const OPENING: Line = { speaker: "margaret", text: "Oh, hello. I don't think I know you, do I?" };
-
 export function Messages({ lines, thinking }: { lines: Line[]; thinking: boolean }) {
   return (
     <div role="log" aria-label="Messages" className="flex flex-col gap-4">
