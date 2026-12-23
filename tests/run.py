@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TIME_LIMIT = 75  # seconds for each test file
-WINDOWS = 8  # test files running at once. More than this slows the computer down.
+WINDOWS = 5  # test files running at once. More than this slows the computer down, and long tests then run out of time.
 PORT = "3100"
 URL = f"http://localhost:{PORT}"
 # More copies, set up like the real site: no test pages, and daily limits on.

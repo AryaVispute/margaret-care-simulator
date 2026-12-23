@@ -1,5 +1,9 @@
 import { Button } from "@/components/ui/button";
 
+/** Buttons here change colour and nothing else. */
+const STILL =
+  "shadow-none transition-none hover:shadow-none focus-visible:ring-support focus-visible:ring-offset-support-pale active:not-aria-[haspopup]:scale-100";
+
 /** Plain on purpose: no Margaret, no score and nothing that moves. */
 export function Trainer({ message, onFinish, onAgain }: { message: string; onFinish: () => void; onAgain: () => void }) {
   const mentionsDanger = message.includes("emergency");
@@ -16,12 +20,12 @@ export function Trainer({ message, onFinish, onAgain }: { message: string; onFin
           </p>
         )}
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-          <Button className="h-14 bg-support px-7 text-lg text-support-foreground hover:bg-support/85" onClick={onFinish}>
+          <Button className={`h-14 bg-support px-7 text-lg text-support-foreground hover:bg-support/85 ${STILL}`} onClick={onFinish}>
             Finish here
           </Button>
           <Button
             variant="outline"
-            className="h-14 border-support bg-transparent px-7 text-lg text-support hover:bg-background hover:text-support"
+            className={`h-14 border-support bg-transparent px-7 text-lg text-support hover:border-support hover:bg-background hover:text-support ${STILL}`}
             onClick={onAgain}
           >
             Start again when ready

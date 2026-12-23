@@ -8,6 +8,10 @@
   --color-shawl-deep: var(--shawl-deep);
   --color-support-pale: var(--support-pale);
   --color-leaf: var(--leaf);
+  --color-primary-deep: var(--primary-deep);
+  --color-butter: var(--butter);
+  --color-sage: var(--sage);
+  --shadow-paper: 0 1px 1px rgb(29 47 42 / 0.05), 0 18px 40px -22px rgb(29 47 42 / 0.35);
   --color-towel: var(--towel);
   --color-support: var(--support);
   --color-support-foreground: var(--support-foreground);
@@ -92,6 +96,9 @@
   --support-pale: #e9edf3;
   --shawl-deep: #a8505f;
   --leaf: #1f8364;
+  --primary-deep: #0f3129;
+  --butter: #f2dc9a;
+  --sage: #a9c79d;
   --support-foreground: #ffffff;
   --towel: #f3bfc6;
   --towel-shade: #dd9aa5;
@@ -156,6 +163,7 @@
 .room {
   --wall: #d3dfd6;
   --light: 0.4;
+  container: room / size;
   background-color: var(--wall);
   transition: background-color 1.5s ease;
 }
@@ -175,6 +183,82 @@
   opacity: var(--light);
   transition: opacity 1.5s ease;
 }
+/* Soft shade gives the flat wall some depth, whatever its colour. */
+.room-shade {
+  background:
+    linear-gradient(rgb(23 69 59 / 0.09), rgb(23 69 59 / 0.05)) bottom / 100% 17% no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.45)) 0 83% / 100% 2px no-repeat,
+    radial-gradient(120% 95% at 38% 30%, transparent 45%, rgb(23 69 59 / 0.13));
+}
+.room-curtain {
+  width: clamp(12px, 13cqw, 190px);
+  transform-origin: 100% 0;
+}
+/* Her table needs a wide room. The home page makes space for it on phones too. */
+.side-table {
+  display: none;
+}
+.side-table[data-always="true"] {
+  display: block;
+}
+@container room (min-aspect-ratio: 5 / 4) {
+  .side-table {
+    display: block;
+  }
+}
+/* Home only, once: the curtain draws back and the daylight comes in. */
+@media (prefers-reduced-motion: no-preference) {
+  .room-opening .room-curtain {
+    animation: draw-curtain 1.7s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+  .room-opening .room-light {
+    animation: let-light-in 1.9s ease-out both;
+  }
+}
+@keyframes draw-curtain {
+  from {
+    transform: scaleX(2.6);
+  }
+}
+@keyframes let-light-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The sunlight card: panes of window light cross slowly behind the words. */
+.sunlight {
+  background: linear-gradient(115deg, #f7ecc4, #e6eddb 48%, #f6dcdc);
+}
+.sunlight-panes {
+  position: absolute;
+  inset: -30% -40%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 26px, rgb(255 246 208 / 0.95) 60px 190px, transparent 224px 300px);
+  mask-image: linear-gradient(transparent 4%, #000 14% 46%, transparent 50% 53%, #000 58% 88%, transparent 97%);
+  transform: skewX(-14deg);
+}
+.sunlight-warmth {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 70% at 82% 88%, rgb(243 191 198 / 0.75), transparent),
+    radial-gradient(34% 64% at 12% 10%, rgb(169 199 157 / 0.6), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sunlight-panes {
+    animation: cross-the-wall 48s linear infinite;
+  }
+}
+@keyframes cross-the-wall {
+  from {
+    transform: translateX(-150px) skewX(-14deg);
+  }
+  to {
+    transform: translateX(150px) skewX(-14deg);
+  }
+}
+
 /* The portrait brings its own backdrop and frame. Margaret has a room instead. */
 .margaret-face [data-pa] > g > rect {
   display: none;

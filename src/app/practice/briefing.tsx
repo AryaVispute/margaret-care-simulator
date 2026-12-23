@@ -24,7 +24,7 @@ export function Briefing({ session, keepTranscript, onKeepTranscript, onReady }:
         Before you start
       </h1>
       <p className="mt-3 max-w-[48ch] text-center text-lg">You can stop at any time. You don&apos;t have to give a reason.</p>
-      <div className="mt-8 w-full max-w-2xl rounded-sm bg-background p-4 sm:mt-10 sm:p-8">
+      <div className="mt-8 w-full max-w-2xl rounded-xs bg-background p-5 shadow-paper sm:mt-10 sm:p-10">
         <Stepper
           step={step}
           onStepChange={setStep}
@@ -116,7 +116,7 @@ function SoundCheck({ session }: { session: Session }) {
         <label className="mt-5 flex flex-wrap items-center gap-3 text-lg">
           Your accent
           <select
-            className="h-12 rounded-lg border border-primary/50 bg-background px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            className="h-12 rounded-lg border border-primary/50 bg-background px-3 outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring"
             value={accent}
             onChange={(e) => session.setAccent(e.target.value)}
           >
@@ -130,7 +130,7 @@ function SoundCheck({ session }: { session: Session }) {
           Prefer not to talk?{" "}
           <button
             type="button"
-            className="min-h-11 rounded-sm font-bold text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            className="min-h-11 rounded-sm font-bold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary outline-none focus-visible:ring-3 focus-visible:ring-ring"
             onClick={session.typeInstead}
           >
             Type instead

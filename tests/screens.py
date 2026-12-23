@@ -6,9 +6,10 @@ from practice_page import briefing, button, check_screen, heading, mood, say
 from voice_page import FAKE_MIC, phase
 
 
-def check_all(width, height):
-    with open_page(width, height, init=FAKE_MIC) as page:
-        look = lambda name: check_screen(page, name)
+def check_all(width, height, motion="no-preference"):
+    tag = "" if motion == "no-preference" else "still-"
+    with open_page(width, height, init=FAKE_MIC, reduced_motion=motion) as page:
+        look = lambda name: check_screen(page, tag + name)
         briefing(page, look=look)
         phase(page, "ready")
         look("talk-1-start")
@@ -37,9 +38,9 @@ def check_all(width, height):
         look("feedback")
         button(page, "Practise again").click()
         heading(page, "Before you start")
-    with open_page(width, height) as page:
+    with open_page(width, height, reduced_motion=motion) as page:
         briefing(page, mic=False)
-        look = lambda name: check_screen(page, name)
+        look = lambda name: check_screen(page, tag + name)
         phase(page, "ready")
         look("talk-6-text-only")
         button(page, "End session").click()
@@ -54,4 +55,4 @@ def check_all(width, height):
         button(page, "Pause / I need help").click()
         heading(page, "It's okay to stop")
         look("trainer")
-    print(f"PASS every screen at {width}px, with no serious axe issues")
+    print(f"PASS every screen at {width}px, motion {motion}, with no serious axe issues")

@@ -28,3 +28,17 @@
 | Local | 1 by voice, 2 typed | US$0.0122 |
 
 The average is US$0.012 from 2 sessions. The app runs on free tiers, so nothing was charged. The estimate uses the paid prices in `src/config/prices.ts`, checked on 2026-12-23. Longer sessions would cost more.
+
+## Home page speed
+
+Lighthouse 12 scores for the built app on one Mac, before and after the visual effects were added on 2026-12-23. Each number is the middle of 3 runs. The first mobile run was slower both times (89 before, 82 after).
+
+| | Before | After |
+| --- | --- | --- |
+| Performance, phone | 96 | 97 |
+| Performance, computer | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Main content shown, phone | 2.7 s | 2.7 s |
+| Layout movement | 0 | 0 |
+
+Lighthouse's phone test uses a small screen, where the particles and cursor trail are off by design.

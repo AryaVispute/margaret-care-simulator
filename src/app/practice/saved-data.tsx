@@ -28,7 +28,7 @@ export function SavedData({ saved, scored, withTranscript }: { saved: SavedKey; 
   };
 
   return (
-    <section aria-labelledby="saved" className="no-print w-full border-t border-border pt-6" data-testid="saved-data">
+    <section aria-labelledby="saved" className="no-print w-full border-t border-primary/25 pt-6" data-testid="saved-data">
       <h2 id="saved" className="text-2xl font-bold text-primary">Your saved data</h2>
       <p ref={message} tabIndex={-1} role="status" className="mt-2 max-w-[60ch] text-lg leading-relaxed outline-none">
         {words[state]}

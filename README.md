@@ -7,7 +7,7 @@ A web app where aged-care students practise a voice conversation with Margaret, 
 ![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178c6)
 ![Runs on free tiers](https://img.shields.io/badge/runs_on-free_tiers-5b7f6d)
 
-![The conversation screen: Margaret in her armchair, her last words, and a button to hold and talk](docs/images/hero.png)
+![The conversation screen: Margaret in her armchair beside a table with tea, a radio and roses, her last words, and a button to hold and talk](docs/images/hero.png)
 
 - **Live demo:** [margaret.aryaaa.in](https://margaret.aryaaa.in) ([backup link](https://margaret-care-simulator.vercel.app)). Works by voice or typing, with no sign-in.
 - **Demo video:** coming soon
@@ -29,7 +29,7 @@ Getting her into the shower is not the goal. "Not today" can earn full marks.
 
 | Home | Briefing |
 | --- | --- |
-| ![Home page with a Start practice button and a drawing of Margaret](docs/images/home.png) | ![Briefing with a short care note about Margaret](docs/images/briefing.png) |
+| ![Home page: Margaret's sunny room, her name made of small dots, and a Start practice button](docs/images/home.png) | ![Briefing with a short care note about Margaret](docs/images/briefing.png) |
 | **Conversation** | **Trainer screen** |
 | ![Margaret looks away in a darker room after being ordered to shower](docs/images/conversation.png) | ![A calm blue screen that says it's okay to stop](docs/images/trainer.png) |
 | **Feedback** | **Trust chart** |
@@ -102,7 +102,7 @@ Each conversation has now passed once, but never all 12 in one run. The first 9 
 
 [See each step, live and local](docs/performance.md).
 
-**Automated tests.** 32 unit tests and 29 browser test files, using fake AI replies. They cover failing services, slow internet, keyboard only, phone sizes and Safari's engine.
+**Automated tests.** 32 unit tests and 33 browser test files, using fake AI replies. They cover failing services, slow internet, keyboard only, phone sizes, reduced motion, visual effects and Safari's engine.
 
 ## Safety and privacy
 
@@ -178,5 +178,5 @@ These component libraries are also used. The copied components were changed to f
 | Library | Used for | Licence |
 | --- | --- | --- |
 | [Persona](https://persona.aceternal.in) (`persona-avatars`) | Margaret's face, `executive/ruth` | MIT. Its architecture follows [Winkfold](https://github.com/AdityaKodez/winkfold), also MIT |
-| [Aceternal Components](https://components.aceternal.in) | Pinned Steps on the home page | MIT, copyright 2026 GeetEditz |
-| [React Bits](https://reactbits.dev) | Stepper and Voice Pill | MIT + Commons Clause, copyright 2026 David Haz. Free to use inside an app, but the components may not be sold or redistributed on their own |
+| [Aceternal Components](https://components.aceternal.in) | Pinned Steps on the home page, and Aura around Margaret's room, with its sound removed | MIT, copyright 2026 GeetEditz |
+| [React Bits](https://reactbits.dev) | Stepper, Voice Pill and Particle Text (free version) | MIT + Commons Clause, copyright 2026 David Haz. Free to use inside an app, but the components may not be sold or redistributed on their own |

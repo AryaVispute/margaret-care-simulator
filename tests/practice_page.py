@@ -71,7 +71,7 @@ def check_screen(page, name):
     width = page.viewport_size["width"]
     page.screenshot(path=SCREENSHOTS / f"{name}-{width}.png", full_page=True)
     assert not page.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{name} scrolls sideways"
-    if name.startswith("talk"):
+    if "talk-" in name:
         assert not page.evaluate("document.documentElement.scrollHeight > innerHeight"), f"{name} is taller than the window"
     if not page.evaluate("'axe' in window"):
         page.add_script_tag(path=AXE)
