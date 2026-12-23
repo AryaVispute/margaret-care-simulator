@@ -63,8 +63,9 @@ flowchart TD
     G -- "No, reply thrown away" --> S
     G -- Yes --> V["<b>Student hears Margaret</b><br/>Code updates her trust score<br/>Deepgram Aura‑2 speaks her reply<br/>Backup: the browser's voice"]
     %% Empty box: keeps the last step clear of GitHub's zoom buttons
-    G ~~~ X["⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"]
+    M ~~~ X["⠀⠀⠀⠀⠀⠀"] ~~~ Y["⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"]
     style X fill:none,stroke:none
+    style Y fill:none,stroke:none
 ```
 
 The two AI calls run at the same time to save waiting. More detail: [how it works](docs/how-it-works.md).
