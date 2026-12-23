@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DAILY_LIMITS } from "../../src/config/limits.ts";
+import { siteUrl } from "../../src/config/site.ts";
 import { devPages, mockAi } from "../../src/lib/server/environment.ts";
 import { fromOurSite, visitorCode } from "../../src/lib/server/visitor.ts";
 import { isRecording } from "../../src/lib/voice/speech.ts";
@@ -51,4 +52,16 @@ test("feedback never runs out before turns do", () => {
   assert.ok(DAILY_LIMITS.feedback.visitor * 2 >= DAILY_LIMITS.chat.visitor);
   assert.ok(DAILY_LIMITS.feedback.total * 2 >= DAILY_LIMITS.chat.total);
   assert.ok(DAILY_LIMITS.chat.total <= 100, "Groq allows 100 distress checks a day");
+});
+
+test("share images never point to localhost in production", () => {
+  const at = (env: Record<string, string>) => siteUrl({ NODE_ENV: "production", ...env }).origin;
+  const vercel = { VERCEL_PROJECT_PRODUCTION_URL: "mine.vercel.app" };
+  assert.equal(at({ NEXT_PUBLIC_SITE_URL: "https://margaret.example", ...vercel }), "https://margaret.example");
+  assert.equal(at({ NEXT_PUBLIC_SITE_URL: "margaret.example" }), "https://margaret.example");
+  for (const missing of [{}, { NEXT_PUBLIC_SITE_URL: " " }, { NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }] as Record<string, string>[]) {
+    assert.equal(at({ ...missing, ...vercel }), "https://mine.vercel.app");
+    assert.equal(at(missing), "https://margaret-care-simulator.vercel.app");
+  }
+  assert.equal(siteUrl({ NODE_ENV: "development" }).origin, "http://localhost:3000");
 });

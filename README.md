@@ -1,131 +1,182 @@
 # Margaret Care Simulator
 
-Voice practice for aged-care students. You talk with Margaret, a fictional 82-year-old with mild memory loss who is reluctant to shower, then get feedback on communication, consent and dignity.
+A web app where aged-care students practise a voice conversation with Margaret, a fictional 82-year-old who doesn't want a shower, and get feedback on how they treated her.
 
-| Page | What it is for |
+[![Live demo](https://img.shields.io/badge/live_demo-margaret.aryaaa.in-17463b)](https://margaret.aryaaa.in)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178c6)
+![Runs on free tiers](https://img.shields.io/badge/runs_on-free_tiers-5b7f6d)
+
+![The conversation screen: Margaret in her armchair, her last words, and a button to hold and talk](docs/images/hero.png)
+
+- **Live demo:** [margaret.aryaaa.in](https://margaret.aryaaa.in) ([backup link](https://margaret-care-simulator.vercel.app)). Works by voice or typing, with no sign-in.
+- **Demo video:** coming soon
+- **One-page note:** coming soon
+
+## The problem
+
+A resident saying no to a shower is a delicate moment. Students need to practise it, but not on a real person who may feel rushed or embarrassed.
+
+Margaret has mild memory loss and good reasons to say no. The student learns to:
+
+- **communicate** calmly, listen and answer her worries
+- **ask for consent**, offer real choices and accept "no"
+- **protect her dignity**, with no pressure, tricks or arguing about her memory
+
+Getting her into the shower is not the goal. "Not today" can earn full marks.
+
+## Screenshots
+
+| Home | Briefing |
 | --- | --- |
-| `/` | What the tool is and how it works |
-| `/practice` | Briefing, conversation, feedback, and the trainer screen if the student needs to stop |
-| `/dev/voice` | Test page, not linked: talk with Margaret by voice |
-| `/dev/chat` | Test page, not linked: the same conversation by typing |
-| `/dev/voices` | Test page, not linked: compare voices for Margaret |
-| `/dev/stats` | Test page, not linked: real numbers on length, speed and cost |
+| ![Home page with a Start practice button and a drawing of Margaret](docs/images/home.png) | ![Briefing with a short care note about Margaret](docs/images/briefing.png) |
+| **Conversation, after a forceful student** | **Trainer screen** |
+| ![Margaret looks away in a darker room after being ordered to shower](docs/images/conversation.png) | ![A calm blue screen that says it's okay to stop](docs/images/trainer.png) |
+| **Feedback** | |
+| ![Feedback with what went well, one thing to try, and a score for each area](docs/images/feedback.png) | |
 
-The `/dev` pages and `/api/dev` only work with `npm run dev`. On the real site they return 404.
+All conversations shown are made up.
 
-## Run it
+## How it meets the brief
+
+| Requirement | How it works | Code |
+| --- | --- | --- |
+| Voice in and voice out | Hold a button to talk. Deepgram turns speech into text and Margaret's replies into speech. | [use-voice-session.ts](src/lib/client/use-voice-session.ts), [deepgram.ts](src/lib/voice/deepgram.ts) |
+| Stays in character and remembers | A character sheet and the whole conversation are sent with every turn. | [character.md](.claude/skills/margaret-persona/references/character.md), [session.ts](src/lib/ai/session.ts) |
+| Responds differently to rushed and patient students | The AI names what the student did, such as rushing or offering a choice. Code then moves a trust score from 0 to 100, which changes her replies, face and room. | [trust.ts](src/lib/ai/trust.ts), [margaret.tsx](src/components/margaret.tsx) |
+| Steps out if the student is distressed | Every message is checked. If the student is distressed, Margaret stops and a different voice offers support. A help button does the same at any time. | [distress.ts](src/lib/ai/distress.ts), [trainer.tsx](src/app/practice/trainer.tsx) |
+| Feedback on communication, consent and dignity | Each area gets a score, a tip and a quote. Code checks that the student really said the quote. | [session.ts](src/lib/ai/session.ts), [schemas.ts](src/lib/ai/schemas.ts) |
+| No real student or resident data | Margaret is fictional and there are no accounts. Audio is never stored, and words are saved only if the student agrees. | [privacy.md](docs/privacy.md), [clean.ts](src/lib/data/clean.ts) |
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Student speaks"] --> B["Speech to text<br/>Deepgram Nova-3"]
+    T["Student types"] --> K
+    B --> K{"Clear distress<br/>words?"}
+    K -- "Yes, no AI needed" --> S["Role-play stops<br/>Support in the trainer's voice"]
+    H["Help button"] --> S
+    K -- No --> D["Distress check<br/>Groq gpt-oss-20b"]
+    K -- No --> M["Margaret's reply<br/>Gemini 3.1 Flash-Lite"]
+    D -. "backup" .-> D2["Groq gpt-oss-120b<br/>then keywords only"]
+    M -. "backup" .-> M2["Groq gpt-oss-120b"]
+    D --> G{"Safe to<br/>continue?"}
+    D2 --> G
+    M --> G
+    M2 --> G
+    G -- "No, reply thrown away" --> S
+    G -- Yes --> R["Trust score updated<br/>by code"]
+    R --> V["Text to speech<br/>Deepgram Aura-2"]
+    V -. "backup" .-> V2["Browser's own voice"]
+    V --> O["Student hears Margaret"]
+    V2 --> O
+```
+
+The two AI calls run at the same time to save waiting. If speech to text fails, the student can type. More detail: [how it works](docs/how-it-works.md).
+
+## Key design choices
+
+- **Safety comes before character.** Margaret's reply is held back until the distress check finishes.
+- **Code decides, AI describes.** The AI labels behaviour, but code works out trust. This keeps the score predictable.
+- **Students see her mood, not a number.** They should watch Margaret, not chase points. The trust chart comes at the end.
+- **She can always say no.** The feedback rules never lower a score because she didn't shower.
+- **Every service has a fallback.** One failure doesn't end the practice.
+- **Free tiers only.** This keeps running costs at zero, but limits how many people can practise each day.
+
+## Results
+
+**AI quality test.** 12 scripted conversations with the real AI, covering patient, rushed, forceful, struggling and distressed students, and one trying to break her character.
+
+| Run | What was run | Passed |
+| --- | --- | --- |
+| 1 | All 12 conversations, before any fixes | **9 of 12** |
+| 2 | The 3 that failed, after fixes | 2 of 3 |
+| 3 | The 1 that still failed, after another fix | 1 of 1 |
+
+Each conversation has now passed once, but never all 12 in one run. The first 9 were not run again after the fixes. Some of the run 1 failures were mistakes in the test itself, which were corrected. [See every conversation and failure](docs/eval-results.md).
+
+**Speed and cost.** From one live session of 3 voice turns, unless noted.
+
+| Measure | Result |
+| --- | --- |
+| From letting go of the button to hearing Margaret | 9.0 s on average (7.4 to 10.0 s, 3 turns) |
+| Distress check | 0.2 s on average (3 checks) |
+| Feedback | 3.0 s (1 call) |
+| Estimated cost for each session at paid prices | US$0.012 (average of 2 sessions, 1 live and 1 local) |
+
+[See each step, live and local](docs/performance.md).
+
+**Automated tests.** 32 unit tests and 29 browser test files, using fake AI replies. They cover failing services, slow internet, keyboard only, phone sizes and Safari's engine.
+
+## Safety and privacy
+
+- Clear distress words and the help button work without AI, even offline or when daily limits are reached.
+- Audio is never stored. Transcripts are saved only if the student ticks a box, with names and contact details removed first. This cleaning isn't perfect.
+- Saved data is deleted after 30 days, or sooner with "Delete my saved data".
+- Messages go to Google, Groq and Deepgram. Google may use free-tier messages to improve its products, so students are told not to share real details.
+- Keys stay on the server, and IP addresses are never stored.
+
+More detail: [privacy](docs/privacy.md), [limits and security](docs/limits-and-security.md).
+
+## Known limitations
+
+- **Replies are slow.** About 9 seconds is longer than a natural pause.
+- **About 90 turns a day for the whole app**, because of Groq's free limit. A class on one network shares 50.
+- **The AI test is small.** Each conversation was run only once or a few times, and AI answers vary.
+- **Tone has not been reviewed by a person yet,** and no aged-care expert or student has tested the app.
+- **Not tested on a real iPhone or with a range of real voices and accents.**
+- **AI feedback can be wrong.** It is for practice, not formal assessment.
+
+## Next steps
+
+1. Ask aged-care trainers and students to try it, and review Margaret's tone.
+2. Make replies faster: start her voice before the full clip is ready, and move the server closer to students.
+3. Run all 12 conversations several times and report the range.
+4. Test on real phones, with different accents.
+
+## For developers
+
+**Tech stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Zod, Supabase and Vercel. AI and voice come from Gemini, Groq and Deepgram.
+
+**Run it.** You need Node.js 22 or newer. No keys are needed, because the example settings use fake replies.
 
 ```bash
 npm install
-cp .env.example .env.local   # skip if you already have one
+cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. With `MOCK_AI=true` no keys are needed. For real replies, add your free keys to `.env.local` and set `MOCK_AI=false`.
+Then open `http://localhost:3000`. For real AI, the database and deployment, see [set-up](docs/setup.md).
 
-http://localhost:3000/api/health shows which keys are set, never their values. On the real site it only says "ok".
-
-## Database (optional)
-
-The app works the same without a database. If Supabase is missing, slow, paused or down, the student sees no error and never waits.
-
-1. Create a free project at https://supabase.com/dashboard.
-2. Open the SQL Editor, run each file in `supabase/migrations` once, in order: `20261223000000_practice_sessions.sql`, then `20261223010000_daily_limits.sql`.
-3. Put `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local`, then restart the app.
-
-Mock mode saves in memory only and never touches the real database. Supabase pauses free projects after about a week of low activity, and you can restore them from the dashboard.
-
-## Test it
-
-One-time set-up:
+**Test it.** The browser tests need a [one-time set-up](docs/testing.md).
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r tests/requirements.txt
-.venv/bin/python -m playwright install chromium webkit
+npm run lint && npm run typecheck && npm run build
+npm test
+npm run eval   # uses real AI and your free limits
 ```
 
-Then:
-
-```bash
-npm run lint
-npm run typecheck
-npm run build
-npm test        # opens visible Chromium and WebKit windows, never uses real keys
-```
-
-`npm run eval` is separate. It holds 12 scripted conversations with the real AI, using at most 60 calls to each provider, and writes `docs/eval-results.md`. If a free limit stops it, run it again later and it carries on. `npm run eval -- --failed "what was fixed"` reruns only what failed.
-
-## How a turn works
-
-1. With voice, Deepgram turns speech into text. Unclear speech is never sent to Margaret.
-2. A distress check and Margaret's reply run at the same time, but her reply is held back until the check finishes. If the AI check fails, a keyword check is used.
-3. If the student is distressed, the role-play stops and a fixed support message appears, spoken in a different voice. Margaret's reply is thrown away. The "Pause / I need help" button does the same without AI.
-4. Otherwise Margaret replies, aloud if Deepgram or the browser can speak, and her trust score (0 to 100, starting at 40) goes up or down.
-5. "End session" gives scores, quotes and tips on communication, consent and dignity.
-
-Every AI answer is checked with Zod, retried once, then sent to the backup model. If Gemini takes longer than 4 seconds, the backup is asked straight away. Tokens and response times go to the page and the server log, without any conversation text.
-
-Margaret's character lives in `.claude/skills/margaret-persona/references/character.md`, and the app sends that file to the AI.
-
-The design rules are in `docs/design.md`. Set `NEXT_PUBLIC_SITE_URL` to the public address when the app goes online, so shared links show the picture.
-
-Voices, limits and accents are in `src/config/voice.ts`. Prices for the cost estimate are in `src/config/prices.ts`.
-
-## Limits and security
-
-All limits are in `src/config/limits.ts`.
-
-| Limit | Each visitor, each day | Whole app, each day |
-| --- | --- | --- |
-| Turns with Margaret | 50 | 90 |
-| AI feedback | 25 | 45 |
-| Voice recordings | 70 | 130 |
-| Lines read aloud by Deepgram | 90 | 200 |
-
-- One session has at most 25 turns, 60 seconds for each recording and 1,500 characters for each message.
-- **The whole app can only handle about 90 turns a day.** Groq's free plan allows 100 distress checks a day, and each turn needs one. That is about 9 sessions of 10 turns.
-- When a limit is reached, the student sees a kind message and can still end the session and get feedback. If the AI can't write it, a simple summary without scores is shown.
-- The keyword distress check and "Pause / I need help" come before every limit and also work offline.
-- Students on the same network, such as a classroom, share one visitor limit.
-- The daily counts are kept in Supabase. Without it, each copy of the server counts for itself, so the limits are looser.
-- The APIs refuse requests from other websites. This stops other sites and casual misuse, but a determined person can fake it. The daily limits are the real protection.
-- Student text is treated as untrusted. Code, not the AI, works out trust and checks quotes, and clear distress words are caught before any AI sees them.
-
-## Put it online
-
-Made for Vercel's free Hobby plan, which is for personal, non-commercial use. Limits checked on 2026-12-23: requests up to 4.5 MB (ours stop at 2 MB) and 300 seconds for each function (ours stop at 30).
-
-1. Import the GitHub repository at https://vercel.com/new.
-2. Add `GEMINI_API_KEY`, `GROQ_API_KEY`, `DEEPGRAM_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` (the public address). Leave out `MOCK_AI`. It is ignored there anyway.
-3. Deploy, then do one short session.
-
-## Privacy
-
-Keys stay on the server. Don't enter real student or resident details. The app never stores audio, email or IP addresses, or device details. With `MOCK_AI=false`, recordings are sent to Deepgram (opted out of its model training) and messages to Google Gemini and Groq, and Google may use free-tier messages to improve its products.
-
-### What we store
-
-| What | When | Why | How long |
-| --- | --- | --- | --- |
-| Session: random id, start and end time, how it ended, number of turns, voice or text, final trust score | Every session, except distress | To see if the tool is being used and works | 30 days |
-| Scores for communication, consent and dignity | Finished sessions with feedback | To see where students need more help | 30 days |
-| Usage: service, model, tokens, seconds of audio, characters spoken, time taken, estimated cost | Every session, except distress | To check speed and cost | 30 days |
-| Transcript, quotes, tips and "what went well", all cleaned | Only finished sessions where the student ticked the box | To improve the tool | 30 days |
-| Only that the session ended early, and the date | Distress | To know how often it happens | 30 days |
-| A visitor code made from the IP address, a secret and the date, and how many times each limit was used. The address itself is never stored, and the code is different every day | Every visit that uses AI, voice or saving | To share the free limits fairly | Up to 2 days |
-| A scrambled copy (SHA-256) of the delete code | Every session, except distress | So only that browser tab can delete the data | 30 days |
-
-- **Cleaning is not perfect.** Before saving, names, phone numbers, emails and addresses are replaced with `[removed]`, using patterns and a list of common names. Unusual names in small letters, nicknames, place names in small letters, and details that identify someone without naming them can get through. It also removes some harmless words. This is why saving words is off by default.
-- **Stopping early:** if a student leaves or presses "Pause / I need help", their words are not saved, even if the box was ticked.
-- **Deleting:** the feedback screen has "Delete my saved data". It needs a random code that exists only in that browser tab, so it stops working once the page is closed. After that, the data goes at 30 days.
-- **30 days:** a free Supabase Cron job runs every night, and each new save also clears old rows. Neither runs while a free project is paused, so old data then stays until the project is restored.
-- **Access:** Row Level Security is on for every table with no public policies. Only our server can read or write. The database accepts at most 500 sessions a day, so nobody can fill the free plan.
-- Supabase and the hosting service keep their own technical logs, which we don't control.
+| Folder | What is inside |
+| --- | --- |
+| [src/app](src/app) | Pages and API routes |
+| [src/components](src/components) | Margaret's drawing and shared interface parts |
+| [src/lib/ai](src/lib/ai) | Prompts, trust score, distress check and backup models |
+| [src/lib/client](src/lib/client) | Recording, playback and the voice session |
+| [src/lib/data](src/lib/data) | Cleaning and saving session data |
+| [src/lib/server](src/lib/server) | Daily limits and request checks |
+| [src/lib/voice](src/lib/voice) | Deepgram and cost estimates |
+| [src/config](src/config) | Limits, voices, prices and the site address |
+| [evals](evals) | The AI quality test |
+| [tests](tests) | Unit and browser tests |
+| [supabase/migrations](supabase/migrations) | Database set-up |
+| [docs](docs) | Details, results and [design rules](docs/design.md) |
 
 ## Credits
 
-Built with Next.js, TypeScript, Tailwind and shadcn/ui, plus these component libraries. The copied components were changed to fit this app, and each file says how. Full licence texts are in `docs/licences`.
+Built with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding tool. The project rules it followed are in [CLAUDE.md](CLAUDE.md).
+
+These component libraries are also used. The copied components were changed to fit this app, and each file says how. Full licence texts are in [docs/licences](docs/licences).
 
 | Library | Used for | Licence |
 | --- | --- | --- |
