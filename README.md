@@ -62,7 +62,8 @@ flowchart TD
     M --> G
     G -- "No, reply thrown away" --> S
     G -- Yes --> V["<b>Student hears Margaret</b><br/>Code updates her trust score<br/>Deepgram Aura‑2 speaks her reply<br/>Backup: the browser's voice"]
-    G ~~~ X["#nbsp;"]
+    %% Empty box: keeps the last step clear of GitHub's zoom buttons
+    G ~~~ X["⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"]
     style X fill:none,stroke:none
 ```
 
