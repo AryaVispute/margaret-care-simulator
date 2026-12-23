@@ -13,6 +13,8 @@ export const chatRequest = z.object({
   history: z.array(line).max(200),
   message: z.string().trim().min(1).max(2000),
   trust: z.number().int().min(0).max(100),
+  /** Speaking speed, when the student used their voice. */
+  wordsPerMinute: z.number().min(0).max(1000).nullish(),
 });
 export type ChatRequest = z.infer<typeof chatRequest>;
 

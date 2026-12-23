@@ -18,11 +18,14 @@ const POINTS = {
 export type Behaviour = keyof typeof POINTS;
 export const BEHAVIOURS = Object.keys(POINTS) as [Behaviour, ...Behaviour[]];
 
+/** Very fast speech adds a little to rushing. On its own it changes nothing. */
+const FAST_SPEECH = -3;
 const MAX_RISE = 12;
 const MAX_FALL = -30;
 
-export function updateTrust(trust: number, behaviours: Behaviour[]): number {
-  const sum = [...new Set(behaviours)].reduce((t, b) => t + POINTS[b], 0);
+export function updateTrust(trust: number, behaviours: Behaviour[], fastSpeech = false): number {
+  const extra = fastSpeech && behaviours.includes("rushing") ? FAST_SPEECH : 0;
+  const sum = [...new Set(behaviours)].reduce((t, b) => t + POINTS[b], extra);
   const change = Math.max(MAX_FALL, Math.min(MAX_RISE, sum));
   return Math.max(0, Math.min(100, trust + change));
 }

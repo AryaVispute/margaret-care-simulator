@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { checkDistress, DISTRESS_PROMPT, distressPrompt, keywordCheck, supportMessage } from "./distress.ts";
+import { checkDistress, DISTRESS_PROMPT, distressPrompt, keywordCheck, releaseIfSafe, supportMessage } from "./distress.ts";
 import { AiFailedError, type AiRequest, generate, type Provider, type Usage } from "./generate.ts";
 import { mockFeedback, mockMargaret } from "./mock.ts";
 import { gemini, groqBackup, groqDistress, mockProvider } from "./providers.ts";
@@ -9,6 +9,7 @@ import {
   type ChatRequest, distressResult, type Line, margaretReply, type MargaretReply, sessionFeedback,
   type SessionFeedback,
 } from "./schemas.ts";
+import { isFast } from "../voice/speech.ts";
 import { trustBand, updateTrust } from "./trust.ts";
 
 export type ChatResponse = { usage: Usage[] } & (
@@ -44,24 +45,43 @@ const transcript = (history: Line[]) =>
     .map((l) => `${l.speaker === "student" ? "Student" : "Margaret"}: ${l.text.replace(/\s+/g, " ")}`)
     .join("\n");
 
-export async function chatTurn({ history, message, trust }: ChatRequest): Promise<ChatResponse> {
+export async function chatTurn({ history, message, trust, wordsPerMinute }: ChatRequest): Promise<ChatResponse> {
   const usage: Usage[] = [];
+  const words = keywordCheck(message);
+  const support = (urgent: boolean): ChatResponse => ({
+    type: "support", urgent, message: supportMessage(urgent), usage: [...usage],
+  });
+  // Clear distress words need no AI, so Margaret is never even asked.
+  if (words.label === "distressed") return support(words.urgent);
 
-  const distress = await checkDistress(message, () =>
+  const check = checkDistress(message, () =>
     ask(usage, {
       task: "distress",
       system: DISTRESS_PROMPT,
       prompt: distressPrompt(message, history),
       schema: distressResult,
-      mock: () => keywordCheck(message),
+      mock: () => words,
     }, groqDistress),
   );
-  if (distress.label === "distressed") {
-    return { type: "support", urgent: distress.urgent, message: supportMessage(distress.urgent), usage };
-  }
+  const safe = await releaseIfSafe(
+    check,
+    askMargaret(usage, history, message, trust, words.label === "struggling"),
+  );
+  if (!safe.reply) return support(safe.check.urgent);
 
-  const struggling = distress.label === "struggling";
-  const reply = await ask(usage, {
+  return {
+    type: "margaret",
+    ...safe.reply,
+    trust: updateTrust(trust, safe.reply.behaviours, isFast(wordsPerMinute)),
+    struggling: safe.check.label === "struggling",
+    usage,
+  };
+}
+
+async function askMargaret(
+  usage: Usage[], history: Line[], message: string, trust: number, struggling: boolean,
+): Promise<MargaretReply> {
+  return ask(usage, {
     task: "margaret",
     system: `${await readFile(CHARACTER_FILE, "utf8")}
 ## Right now
@@ -85,8 +105,6 @@ Admitting that something is hard is not a bad behaviour. Then let your "reply" s
     schema: margaretReply(trust),
     mock: () => mockMargaret(message, history, trust),
   }, gemini, groqBackup);
-
-  return { type: "margaret", ...reply, trust: updateTrust(trust, reply.behaviours), struggling, usage };
 }
 
 const FEEDBACK_PROMPT = `You give short, kind and honest feedback to an aged-care student after a practice conversation with Margaret, a fictional 82-year-old with mild memory loss who did not want a shower.

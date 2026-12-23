@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-towel: var(--towel);
   --color-support: var(--support);
   --color-support-foreground: var(--support-foreground);
   --color-background: var(--background);

@@ -58,6 +58,19 @@ export async function checkDistress(
   }
 }
 
+/**
+ * The check and Margaret's reply run side by side to save time. Her reply is
+ * only released once the check says it is safe. Otherwise it is thrown away.
+ */
+export async function releaseIfSafe<C extends DistressResult, R>(
+  check: Promise<C>,
+  reply: Promise<R>,
+): Promise<{ check: C; reply: R | null }> {
+  reply.catch(() => {}); // A failed reply must not hide or delay the check.
+  const result = await check;
+  return { check: result, reply: result.label === "distressed" ? null : await reply };
+}
+
 /** Fixed wording, so the most sensitive message in the app is never improvised. */
 export function supportMessage(urgent: boolean): string {
   const base =

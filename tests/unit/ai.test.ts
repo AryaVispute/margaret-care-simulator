@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
-import { checkDistress, keywordCheck, supportMessage } from "../../src/lib/ai/distress.ts";
+import { checkDistress, keywordCheck, releaseIfSafe, supportMessage } from "../../src/lib/ai/distress.ts";
 import { AiFailedError, type AiRequest, generate, type Provider, RateLimitError } from "../../src/lib/ai/generate.ts";
 import { type Line, margaretReply, sessionFeedback } from "../../src/lib/ai/schemas.ts";
 import { updateTrust } from "../../src/lib/ai/trust.ts";
@@ -110,4 +110,22 @@ test("feedback quotes must be the student's real words", () => {
   assert.equal(valid("it's up to you"), true);
   assert.equal(valid("No thank you."), false);
   assert.equal(valid("You are welcome to choose"), false);
+});
+
+test("Margaret's reply is thrown away if the check says distressed", async () => {
+  const slow = <T>(value: T) => new Promise<T>((r) => setTimeout(r, 20, value));
+  const safe = { label: "none", urgent: false } as const;
+  const upset = { label: "distressed", urgent: false } as const;
+  assert.equal((await releaseIfSafe(slow(upset), Promise.resolve("Hello dear"))).reply, null);
+  assert.equal((await releaseIfSafe(slow(safe), Promise.resolve("Hello dear"))).reply, "Hello dear");
+  // Support still appears when her reply fails or never comes.
+  assert.equal((await releaseIfSafe(slow(upset), Promise.reject(new Error("down")))).reply, null);
+  assert.equal((await releaseIfSafe(slow(upset), new Promise(() => {}))).reply, null);
+  await assert.rejects(releaseIfSafe(slow(safe), Promise.reject(new Error("down"))));
+});
+
+test("fast speech only adds to rushing and never lowers trust alone", () => {
+  assert.equal(updateTrust(40, [], true), 40);
+  assert.equal(updateTrust(40, ["patience"], true), 45);
+  assert.equal(updateTrust(40, ["rushing"], true), 27);
 });

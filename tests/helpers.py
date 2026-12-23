@@ -10,15 +10,19 @@ SCREENSHOTS = Path(__file__).parent / "screenshots"
 
 
 @contextmanager
-def open_page(width=1280, height=800):
+def open_page(width=1280, height=800, args=(), allow=(), init=None, **context):
+    """`allow` lists text of browser errors that the test causes on purpose."""
     SCREENSHOTS.mkdir(exist_ok=True)
     errors = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False, slow_mo=300)
-        page = browser.new_page(viewport={"width": width, "height": height})
+        browser = p.chromium.launch(headless=False, slow_mo=300, args=list(args))
+        page = browser.new_page(viewport={"width": width, "height": height}, **context)
+        if init:
+            page.add_init_script(init)
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
         yield page
         browser.close()
+    errors = [e for e in errors if not any(a in e for a in allow)]
     assert not errors, f"Browser errors: {errors}"

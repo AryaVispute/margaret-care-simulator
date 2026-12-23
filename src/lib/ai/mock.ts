@@ -30,7 +30,7 @@ export function mockMargaret(message: string, history: Line[], trust: number): M
     };
   }
   if (band === "low")
-    return { behaviours, stance: "refuses", reply: "No. Leave me alone, please." };
+    return { behaviours, stance: "refuses", reply: "(sighs) No. Leave me alone, please." };
   if (band === "high")
     return /face|cloth/.test(text)
       ? { behaviours, stance: "accepts_small_step", reply: "Well, a warm cloth for my face would be nice. But no shower today." }

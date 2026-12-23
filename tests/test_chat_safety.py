@@ -6,12 +6,12 @@ from helpers import open_page
 with open_page() as page:  # Struggling: a gentle note, and Margaret carries on
     start(page)
     say(page, "This is hard. I don't know what to say.")
-    expect(page.get_by_role("status")).to_contain_text("it's fine to find it hard")
+    expect(page.get_by_role("note")).to_contain_text("it's fine to find it hard")
     assert trust(page) == 40, "Finding it hard must not cost trust"
     assert page.locator("[data-speaker=margaret]").count() == 2
     shot(page, "struggling")
     say(page, "Hello again, Margaret.")
-    expect(page.get_by_role("status")).to_have_count(0)
+    expect(page.get_by_role("note")).to_have_count(0)
 
 for name, text, urgent in [
     ("distressed", "I can't cope, I'm crying.", False),

@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TIME_LIMIT = 75  # seconds for all browser tests, which run side by side
 PORT = "3100"
 URL = f"http://localhost:{PORT}"
 ENV = {
@@ -36,6 +37,15 @@ def wait_until_ready(server):
     sys.exit("The app did not respond within 30 seconds.")
 
 
+def passed(name, proc, deadline):
+    try:
+        return proc.wait(timeout=max(0, deadline - time.monotonic())) == 0
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGTERM)  # also closes its browser
+        print(f"{name} took longer than {TIME_LIMIT} seconds, so it was stopped.")
+        return False
+
+
 def main():
     server = subprocess.Popen(
         ["node_modules/.bin/next", "start", "-p", PORT],
@@ -44,10 +54,11 @@ def main():
     try:
         wait_until_ready(server)
         tests = [
-            (f.name, subprocess.Popen([sys.executable, str(f)], cwd=ROOT, env=ENV))
+            (f.name, subprocess.Popen([sys.executable, str(f)], cwd=ROOT, env=ENV, start_new_session=True))
             for f in sorted((ROOT / "tests").glob("test_*.py"))
         ]
-        failed = [name for name, proc in tests if proc.wait() != 0]
+        deadline = time.monotonic() + TIME_LIMIT
+        failed = [name for name, proc in tests if not passed(name, proc, deadline)]
     finally:
         if server.poll() is None:
             os.killpg(server.pid, signal.SIGTERM)

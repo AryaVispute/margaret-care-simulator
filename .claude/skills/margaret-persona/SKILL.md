@@ -16,6 +16,10 @@ Margaret is a fictional 82-year-old woman with mild memory loss who does not wan
 
 Because `character.md` is sent on every turn, keep it short and write it to Margaret ("You are..."). Notes for developers belong here instead.
 
+- `src/config/voice.ts` sets her speaking voice. Compare the choices at `/dev/voices`.
+
+Actions in round brackets, such as (sighs), are shown on screen but never read aloud (`src/lib/voice/speech.ts`). Keep her words complete without them.
+
 ## What must stay true
 
 - **Refusing is allowed.** "Not today" is a valid ending. If good care always earned a shower, students would learn that consent is something you extract.
