@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": ".venv/bin/python tests/run.py"
+    "test": "node --test tests/unit/*.test.ts && .venv/bin/python tests/run.py"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -19,7 +19,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "^4.24.1",
-    "tw-animate-css": "^1.5.0"
+    "tw-animate-css": "^1.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
