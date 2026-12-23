@@ -54,14 +54,16 @@ In the conversation picture, the student has just been forceful. All conversatio
 %%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 32, "nodeSpacing": 40}}}%%
 flowchart TD
     A["<b>Student speaks</b><br/>Deepgram turns speech into text<br/>Backup: type instead"] --> K{"Clear distress<br/>words?"}
+    K -- Yes --> S["<b>Role‑play stops</b><br/>Support in the trainer's voice"]
     K -- No --> D["<b>Distress check</b><br/>Groq gpt‑oss‑20b<br/>Backup: gpt‑oss‑120b, then keywords"]
     K -- No --> M["<b>Margaret's reply</b><br/>Gemini 3.1 Flash‑Lite<br/>Backup: Groq gpt‑oss‑120b"]
+    H["Help button"] --> S
     D --> G{"Is the<br/>student okay?"}
     M --> G
-    K -- Yes --> S["<b>Role‑play stops</b><br/>Support in the trainer's voice"]
     G -- "No, reply thrown away" --> S
-    H["Help button"] --> S
     G -- Yes --> V["<b>Student hears Margaret</b><br/>Code updates her trust score<br/>Deepgram Aura‑2 speaks her reply<br/>Backup: the browser's voice"]
+    G ~~~ X["#nbsp;"]
+    style X fill:none,stroke:none
 ```
 
 The two AI calls run at the same time to save waiting. More detail: [how it works](docs/how-it-works.md).
