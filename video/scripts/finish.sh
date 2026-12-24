@@ -15,7 +15,7 @@ encode() {
   ffmpeg -v error -y -i "$raw" -an -vf "$colour" $x -pass 1 -f null -
   ffmpeg -v error -y -i "$raw" -i out/sound.wav -map 0:v -map 1:a -vf "$colour" $x -pass 2 -c:a aac -b:a "$2" -movflags +faststart -metadata title="Margaret Care Simulator demo" "out/$3.mp4"
 }
-encode 1500k 160k margaret-demo 5M &
+encode 1290k 160k margaret-demo 5M &
 encode 530k 96k margaret-demo-web 2500k &
 wait
 rm -f out/*.log out/*.mbtree
