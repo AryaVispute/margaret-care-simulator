@@ -1,0 +1,6 @@
+# Large or temporary: everything here can be made again with the scripts (see README.md)
+node_modules/
+out/
+raw/
+public/
+audio/

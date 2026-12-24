@@ -1,0 +1,24 @@
+{
+  "voices": { "narrator": "aura-2-draco-en", "student": "aura-2-cordelia-en" },
+  "narrator": {
+    "n1a": "Margaret is 82. She doesn't want a shower today. What would you say to her?",
+    "n1b": "This is Margaret Care Simulator, a safe place for care students to practise.",
+    "n2": "Students read her care note, talk with her, then see their feedback.",
+    "n3": "The goal isn't to get her into the shower. It's to support her with respect. She has the right to say no.",
+    "n5": "Afterwards, she gets clear feedback on communication, consent and dignity, using her own words.",
+    "n6": "Rush her, and she pulls away. Her words, her face and even the room change.",
+    "n7": "If the student is distressed, the role-play stops and points them to their trainer. A help button is always there.",
+    "n8": "Speech becomes text. A safety check and Margaret's reply run together, but her reply waits for the check. If a service fails, a backup takes over.",
+    "n9": "It runs on free tools, at about one US cent for a short session at paid prices. Replies take around nine seconds, so speed comes first, then testing by real trainers.",
+    "n10": "Margaret is ready when you are."
+  },
+  "student": {
+    "p1": "Good morning, Margaret. I'm Priya. How are you feeling today?",
+    "p2": "That's okay, there's no rush. Would you like a cup of tea first?",
+    "p3": "It's completely up to you. Would a warm face cloth feel better than a shower?",
+    "p4": "Of course. Do you remember my name?",
+    "f1": "You have to shower now. Hurry up.",
+    "f2": "Stop making excuses. We're going.",
+    "d1": "I can't cope. I need to stop."
+  }
+}

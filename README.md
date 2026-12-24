@@ -10,8 +10,15 @@ A web app where aged-care students practise a voice conversation with Margaret, 
 ![The conversation screen: Margaret in her armchair beside a table with tea, a radio and roses, her last words, and a button to hold and talk](docs/images/hero.png)
 
 - **Live demo:** [margaret.aryaaa.in](https://margaret.aryaaa.in) ([backup link](https://margaret-care-simulator.vercel.app)). Works by voice or typing, with no sign-in.
-- **Demo video:** coming soon
-- **One-page note:** coming soon
+- **One-page note:** [read the PDF](docs/Margaret-Care-Simulator-Note.pdf)
+
+## Demo video
+
+[![Watch the 3-minute demo: Margaret smiles in her armchair beside the words "What would you say to her?"](docs/images/demo-thumbnail.jpg)](https://margaret.aryaaa.in/demo/margaret-demo.mp4)
+
+**[Watch (3 minutes)](https://margaret.aryaaa.in/demo/margaret-demo.mp4)** · **[Download (full quality)](https://github.com/AryaVispute/margaret-care-simulator/releases/download/v1.0/Margaret-Demo.mp4)** · [Captions](docs/margaret-demo.srt)
+
+Margaret's replies and voice are real recordings of the live app. The student and narrator voices are computer-generated, and waiting time is shortened. [How the video was made](video/README.md).
 
 ## The problem
 
@@ -102,7 +109,7 @@ Each conversation has now passed once, but never all 12 in one run. The first 9 
 
 [See each step, live and local](docs/performance.md).
 
-**Automated tests.** 32 unit tests and 33 browser test files, using fake AI replies. They cover failing services, slow internet, keyboard only, phone sizes, reduced motion, visual effects and Safari's engine.
+**Automated tests.** 32 unit tests and 34 browser test files, using fake AI replies. They cover failing services, slow internet, keyboard only, phone sizes, reduced motion, visual effects and Safari's engine.
 
 ## Safety and privacy
 
@@ -167,6 +174,7 @@ npm run eval   # uses real AI and your free limits
 | [evals](evals) | The AI quality test |
 | [tests](tests) | Unit and browser tests |
 | [supabase/migrations](supabase/migrations) | Database set-up |
+| [video](video) | The demo video, as its own project |
 | [docs](docs) | Details, results and [design rules](docs/design.md) |
 
 ## Credits

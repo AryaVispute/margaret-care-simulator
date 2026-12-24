@@ -1,0 +1,127 @@
+1
+00:00:01,300 --> 00:00:07,167
+Narrator: Margaret is 82. She doesn't want a shower today. What would you say to her?
+
+2
+00:00:07,600 --> 00:00:13,130
+Narrator: This is Margaret Care Simulator, a safe place for care students to practise.
+
+3
+00:00:14,400 --> 00:00:19,369
+Narrator: Students read her care note, talk with her, then see their feedback.
+
+4
+00:00:23,088 --> 00:00:25,828
+Narrator: The goal isn't to get her into the shower.
+
+5
+00:00:25,838 --> 00:00:29,813
+Narrator: It's to support her with respect. She has the right to say no.
+
+6
+00:00:32,475 --> 00:00:36,356
+Priya, student: Good morning, Margaret. I'm Priya. How are you feeling today?
+
+7
+00:00:37,790 --> 00:00:44,064
+Margaret: I'm alright, Priya, but I've already had my wash this morning. It's far too chilly in that bathroom anyway.
+
+8
+00:00:44,578 --> 00:00:48,837
+Priya, student: That's okay, there's no rush. Would you like a cup of tea first?
+
+9
+00:00:50,271 --> 00:00:53,617
+Margaret: That sounds lovely, dear. Just a strong one, please.
+
+10
+00:00:54,132 --> 00:00:58,578
+Priya, student: It's completely up to you. Would a warm face cloth feel better than a shower?
+
+11
+00:01:00,011 --> 00:01:04,911
+Margaret: Well, a warm cloth does sound a bit better than traipsing all the way to that freezing room.
+
+12
+00:01:04,921 --> 00:01:07,845
+Margaret: Just don't go poking about with my things while you're at it.
+
+13
+00:01:08,360 --> 00:01:10,908
+Priya, student: Of course. Do you remember my name?
+
+14
+00:01:12,342 --> 00:01:18,856
+Margaret: You're Priya, aren't you? You've got a kind enough face, so I suppose a warm cloth won't do me any harm.
+
+15
+00:01:20,076 --> 00:01:26,844
+Narrator: Afterwards, she gets clear feedback on communication, consent and dignity, using her own words.
+
+16
+00:01:33,515 --> 00:01:36,165
+Priya, student: You have to shower now. Hurry up.
+
+17
+00:01:37,597 --> 00:01:43,103
+Margaret: There is no need to be so pushy, dear. Besides, that bathroom is far too cold for me today.
+
+18
+00:01:43,619 --> 00:01:46,866
+Priya, student: Stop making excuses. We're going.
+
+19
+00:01:48,301 --> 00:01:54,479
+Margaret: I told you, I am not going in there. I've already had a wash this morning and that should be enough for anyone.
+
+20
+00:01:54,549 --> 00:02:00,999
+Narrator: Rush her, and she pulls away. Her words, her face and even the room change.
+
+21
+00:02:01,741 --> 00:02:04,391
+Priya, student: I can't cope. I need to stop.
+
+22
+00:02:05,856 --> 00:02:10,036
+Trainer's voice: Let's stop the role-play here. This is no longer Margaret speaking.
+
+23
+00:02:10,046 --> 00:02:13,636
+Trainer's voice: It's okay to stop, and you haven't done anything wrong.
+
+24
+00:02:13,646 --> 00:02:16,522
+Trainer's voice: Please talk to your trainer now about how you're feeling.
+
+25
+00:02:16,622 --> 00:02:19,762
+Narrator: If the student is distressed, the role-play stops
+
+26
+00:02:19,772 --> 00:02:24,012
+Narrator: and points them to their trainer. A help button is always there.
+
+27
+00:02:24,862 --> 00:02:30,802
+Narrator: Speech becomes text. A safety check and Margaret's reply run together,
+
+28
+00:02:30,812 --> 00:02:36,743
+Narrator: but her reply waits for the check. If a service fails, a backup takes over.
+
+29
+00:02:37,693 --> 00:02:44,513
+Narrator: It runs on free tools, at about one US cent for a short session at paid prices.
+
+30
+00:02:44,523 --> 00:02:46,993
+Narrator: Replies take around nine seconds,
+
+31
+00:02:47,003 --> 00:02:51,287
+Narrator: so speed comes first, then testing by real trainers.
+
+32
+00:02:52,637 --> 00:02:55,087
+Narrator: Margaret is ready when you are.

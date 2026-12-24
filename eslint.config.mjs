@@ -26,6 +26,8 @@ const eslintConfig = defineConfig([
     ".venv/**",
     // Skills for Claude Code, not part of the app.
     ".claude/**",
+    // The demo video is its own project.
+    "video/**",
   ]),
 ]);
 
